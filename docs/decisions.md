@@ -72,3 +72,28 @@
   `required_tables`; forzare chiavi artificiali avrebbe potuto far fallire
   la validazione.
 - impatto: solo `tests/test_contract.py` locale.
+
+## D-008 — Correttezza semantica dei mart (audit 2026-11-29)
+
+- decisione: le misure aggregate nei mart devono usare `MAX` quando il valore
+  è costante per il grano del gruppo, e i mart devono esporre le chiavi
+  territoriali (`codice_istat`, `codice_belfiore`, `codice_elettorale`,
+  `match_sut`).
+- motivo: audit sui parquet pubblicati. Due mart contenevano misure sbagliate:
+  `elezioni_politiche__mart_trend` sommava `elettori_totali` (ripetuto per
+  lista) gonfiandolo di 11-16× (2022 Camera: 685,6 M invece di 42,72 M);
+  `elezioni_comunali__mart_voti_lista_comune` sommava `voti_candidato`
+  moltiplicandolo per le liste omonime (Messina 2005, Ragno Luigi: 746.163
+  invece di 67.833, 443 righe con voti > votanti). Inoltre tutti i mart
+  elettorali perdevano le chiavi ISTAT: il `match_sut` del clean (~94%) non
+  era raggiungibile da un consumatore dei mart.
+- impatto: `mart_trend` (politiche) e `mart_voti_lista_comune` (comunali)
+  corretti; `codice_istat`/`belfiore`/`elettorale`/`match_sut` aggiunti a
+  politiche, referendum e provinciali (colonne additive, righe invariate).
+  Nuovo `tests/test_mart_semantica.py`: esegue i mart SQL su fixture DuckDB,
+  con i casi che hanno rotto i dati.
+- aperto: `elezioni_europee` e `elezioni_regionali` hanno un mart identico al
+  clean (stesse righe, chiave univoca, meno colonne): non riduce nulla. Da
+  decidere se eliminarlo o rifarlo con aggregati reali. Restano anomalie di
+  fonte non corrette qui (es. GAIRO 1996, `voti_candidato` > `votanti` nel
+  clean).

@@ -1,19 +1,39 @@
 -- Mart: trend affluenza elezioni politiche 1948-2022
 -- Ogni riga: anno × camera_senato × circoscrizione
+--
+-- ATTENZIONE (regressione): in clean `elettori_totali` e `votanti_totali`
+-- sono ripetuti su ogni riga lista dello stesso comune. Sommarli
+-- direttamente moltiplica gli elettori per il numero di liste del comune
+-- (1948 Camera: 328 M invece di 29 M, 2022 Camera: 685 M invece di 43 M).
+-- Qui si prende prima il MAX per comune, poi si somma.
 
-WITH affluenza AS (
+WITH per_comune AS (
     SELECT
         EXTRACT(YEAR FROM data_elezione) AS anno,
         camera_senato,
         circoscrizione,
-        -- Affluenza media come % votanti su elettori
-        AVG(CAST(votanti_totali AS DOUBLE) / NULLIF(CAST(elettori_totali AS DOUBLE), 0) * 100) AS affluenza_media_pct,
-        SUM(votanti_totali) AS votanti_totali,
-        SUM(elettori_totali) AS elettori_totali,
-        COUNT(DISTINCT comune) AS comuni
+        comune,
+        MAX(elettori_totali) AS elettori_comune,
+        MAX(votanti_totali) AS votanti_comune
     FROM clean_input
     WHERE elettori_totali > 0 AND votanti_totali > 0
-    GROUP BY EXTRACT(YEAR FROM data_elezione), camera_senato, circoscrizione
+      AND comune IS NOT NULL
+    GROUP BY EXTRACT(YEAR FROM data_elezione), camera_senato, circoscrizione, comune
+),
+
+affluenza AS (
+    SELECT
+        anno,
+        camera_senato,
+        circoscrizione,
+        -- Affluenza = votanti / elettori aggregati. Non è la media dei
+        -- rapporti per riga: quella pesa i comuni con più liste.
+        ROUND(SUM(votanti_comune) * 100.0 / NULLIF(SUM(elettori_comune), 0), 2) AS affluenza_media_pct,
+        SUM(votanti_comune) AS votanti_totali,
+        SUM(elettori_comune) AS elettori_totali,
+        COUNT(DISTINCT comune) AS comuni
+    FROM per_comune
+    GROUP BY anno, camera_senato, circoscrizione
 ),
 
 -- Primo e ultimo anno per ogni circoscrizione
