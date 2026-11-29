@@ -18,7 +18,13 @@ SELECT
     -- Affluenza calcolata
     ROUND(CAST(MAX(votanti_totali) AS DOUBLE) / NULLIF(CAST(MAX(elettori_totali) AS DOUBLE), 0) * 100, 2) AS affluenza_pct,
     -- % lista sul totale voti della circoscrizione (ponderata)
-    SUM(voti_lista) * 1.0 / NULLIF(SUM(SUM(voti_lista)) OVER (PARTITION BY data_elezione, camera_senato, circoscrizione, comune), 0) * 100 AS pct_lista_comune
+    SUM(voti_lista) * 1.0 / NULLIF(SUM(SUM(voti_lista)) OVER (PARTITION BY data_elezione, camera_senato, circoscrizione, comune), 0) * 100 AS pct_lista_comune,
+    -- Chiavi territoriali (costanti per comune), per il join con anagrafica
+    -- ISTAT e con gli altri dataset del Lab.
+    MAX(codice_istat) AS codice_istat,
+    MAX(codice_belfiore) AS codice_belfiore,
+    MAX(codice_elettorale) AS codice_elettorale,
+    MAX(match_sut) AS match_sut
 FROM clean_input
 WHERE voti_lista IS NOT NULL AND voti_lista >= 0
 GROUP BY data_elezione, camera_senato, circoscrizione, provincia, comune, lista, descr_lista

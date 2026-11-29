@@ -12,6 +12,12 @@ SELECT
     MAX(voti_candidato) AS voti_candidato,
     MAX(elettori) AS elettori,
     MAX(votanti) AS votanti,
-    MAX(schede_bianche) AS schede_bianche
+    MAX(schede_bianche) AS schede_bianche,
+    -- Chiavi territoriali (costanti per comune), per il join con anagrafica
+    -- ISTAT e con gli altri dataset del Lab.
+    MAX(codice_istat) AS codice_istat,
+    MAX(codice_belfiore) AS codice_belfiore,
+    MAX(codice_elettorale) AS codice_elettorale,
+    MAX(match_sut) AS match_sut
 FROM clean_input
 GROUP BY data_elezione, regione, provincia, collegio, comune, lista, candidato

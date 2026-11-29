@@ -11,6 +11,12 @@ SELECT
     -- Elettori e votanti (uso ANY_VALUE perché costanti per comune×quesito)
     ANY_VALUE(elettori) AS elettori,
     ANY_VALUE(votanti) AS votanti,
+    -- Chiavi territoriali: costanti per comune. Senza queste il mart non è
+    -- collegabile all'anagrafica ISTAT né agli altri dataset del Lab.
+    ANY_VALUE(codice_istat) AS codice_istat,
+    ANY_VALUE(codice_belfiore) AS codice_belfiore,
+    ANY_VALUE(codice_elettorale) AS codice_elettorale,
+    ANY_VALUE(match_sut) AS match_sut,
     -- Voti
     SUM(voti_si) AS voti_si,
     SUM(voti_no) AS voti_no,

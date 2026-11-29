@@ -40,13 +40,26 @@ clean:
     min_rows: 100
 
 mart:
+  # Aggregati veri, non il clean travestito: il vecchio `mart_voti_lista_comune`
+  # aveva le stesse righe del clean (1.189.877 con chiave univoca) e toglieva
+  # le chiavi ISTAT. Qui elettori/votanti sono corretti con MAX per comune.
   tables:
-    - name: "mart_voti_lista_comune"
-      sql: "sql/mart.sql"
+    - name: "mart_partecipazione"
+      sql: "sql/mart_partecipazione.sql"
+      # Serie completa in un solo output: le pagine leggono tutta la storia.
+      years: [1979, 1984, 1989, 1994, 1999, 2004, 2009, 2014, 2019, 2024]
+    - name: "mart_voti_per_lista"
+      sql: "sql/mart_voti_per_lista.sql"
+      years: [1979, 1984, 1989, 1994, 1999, 2004, 2009, 2014, 2019, 2024]
   validate:
     table_rules:
-      mart_voti_lista_comune:
+      mart_partecipazione:
+        min_rows: 40
+        primary_key: [anno, circoscrizione]
+        not_null: [anno, circoscrizione, elettori, votanti]
+      mart_voti_per_lista:
         min_rows: 100
+        not_null: [anno, lista, tot_voti_lista]
 
 validation:
   fail_on_error: true
