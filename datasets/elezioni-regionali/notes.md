@@ -75,7 +75,7 @@ Va attivato con `TOOLKIT_ALLOW_SCRIPT_SOURCE=1` nell'ambiente di run.
 ## Verifica
 
 ```bash
-cd open-politica
+cd open-elezioni
 TOOLKIT_ALLOW_SCRIPT_SOURCE=1 toolkit run -c datasets/elezioni-regionali/dataset.yml
 ```
 
