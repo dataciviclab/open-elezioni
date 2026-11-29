@@ -72,6 +72,28 @@ Va attivato con `TOOLKIT_ALLOW_SCRIPT_SOURCE=1` nell'ambiente di run.
 - **File preferenze**: ogni ZIP ha un secondo file con le preferenze ai
   consiglieri. Non incluso nel perimetro.
 
+### Copertura della fonte (verificata 2026-11-29)
+
+L'archivio `documenti/opendata/regionali/` pubblica 35 tornate (1970-2025),
+tutte mappate in `preprocess.py`; le 35 URL della mappa rispondono 200.
+
+Non esiste invece nulla per le elezioni delle **regioni a statuto speciale**
+né per le tornate **siciliane dopo il 2001**. Verificato con 135 richieste
+(45 date candidate ±1 giorno) più 12 varianti di nome/cartella: esistono solo
+`19700607`, `19750615` e `20200920` (quest'ultimo XLSX-only) oltre a quelle
+già in mappa. La directory non è listabile (403), quindi non si può escludere
+un nome diverso, ma `regionali-YYYYMMDD.zip` è il pattern di tutte le 35
+tornate presenti.
+
+Controllo diretto sul contenuto: il pacchetto `20200920` contiene Toscana più
+CAMPANIA, LIGURIA, PUGLIA, VENETO — **non** la Valle d'Aosta, che pure votò in
+quei giorni.
+
+Conseguenza: Valle d'Aosta, Trentino-Alto Adige, Friuli-Venezia Giulia e
+Sardegna non sono recuperabili da questa fonte. Servirebbe un intake per le
+rispettive fonti regionali (4 dataset, schemi diversi), non una correzione
+del parser.
+
 ## Verifica
 
 ```bash
