@@ -92,8 +92,25 @@
   politiche, referendum e provinciali (colonne additive, righe invariate).
   Nuovo `tests/test_mart_semantica.py`: esegue i mart SQL su fixture DuckDB,
   con i casi che hanno rotto i dati.
-- aperto: `elezioni_europee` e `elezioni_regionali` hanno un mart identico al
-  clean (stesse righe, chiave univoca, meno colonne): non riduce nulla. Da
-  decidere se eliminarlo o rifarlo con aggregati reali. Restano anomalie di
-  fonte non corrette qui (es. GAIRO 1996, `voti_candidato` > `votanti` nel
-  clean).
+- aperto: restano anomalie di fonte non corrette qui (es. GAIRO 1996,
+  `voti_candidato` > `votanti` nel clean; 62 righe con `voti_lista` >
+  `votanti` servono un `id_lista` nel clean).
+
+## D-009 — I mart elettorali aggregati davvero (europee, regionali)
+
+- decisione: `mart_voti_lista_comune` di `elezioni_europee` e
+  `elezioni_regionali` è sostituito da due aggregati reali, multi-anno:
+  `mart_partecipazione` (anno × circoscrizione/regione, elettori e votanti
+  con MAX per comune) e `mart_voti_per_lista` (anno × lista).
+- motivo: il vecchio mart aveva le stesse righe del clean (1.189.877 e
+  1.009.965, chiave univoca) e toglieva le chiavi ISTAT: non riduceva nulla.
+  Inoltre era la sola sorgente che poteva correggere l'affluenza per regione:
+  il loader explorer prendeva una riga arbitraria per regione e mostrava
+  l'affluenza di un comune (Piemonte 2024: 71,3% invece di 55,3%).
+- impatto: 2 tabelle per dataset al posto di 1, output multi-anno flat
+  (`.../{dataset}/{table}.parquet`), 173 righe per la partecipazione
+  regionale invece di 1.009.965. I vecchi path per-anno restano orfani su
+  GCS fino al cleanup.
+- nota: `SUM(...) OVER (PARTITION BY anno)` va in INTERNAL Error su DuckDB
+  1.5.4 (quello usato dal binario `toolkit`); il totale per anno si calcola in
+  una CTE separata.

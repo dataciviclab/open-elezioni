@@ -2,10 +2,9 @@
   "schema_version": 2,
   "repo": "open-elezioni",
   "source_repo": "dataciviclab/open-elezioni",
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-11-29",
   "gcs": {
-    "clean": "year",
-    "prefix": "open-elezioni/"
+    "clean": "year"
   },
   "datasets": [
     {
@@ -172,7 +171,7 @@
         "dait_amministratori_locali__mart_profilo_livello"
       ],
       "last_run": {
-        "at": "2026-11-25T14:58:37.918973+00:00",
+        "at": "2026-11-04T17:02:29.921694+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -556,8 +555,8 @@
         "elezioni_comunali__mart_voti_lista_comune"
       ],
       "last_run": {
-        "at": "2026-11-25T15:05:30.736123+00:00",
-        "year": 2026,
+        "at": "2026-11-29T19:58:18.455726+00:00",
+        "year": 2018,
         "status": "SUCCESS"
       }
     },
@@ -665,10 +664,11 @@
         }
       ],
       "mart_refs": [
-        "elezioni_europee__mart_voti_lista_comune"
+        "elezioni_europee__mart_partecipazione",
+        "elezioni_europee__mart_voti_per_lista"
       ],
       "last_run": {
-        "at": "2026-11-25T15:06:15.979646+00:00",
+        "at": "2026-11-29T20:06:47.166814+00:00",
         "year": 2024,
         "status": "SUCCESS"
       }
@@ -828,7 +828,7 @@
         "elezioni_politiche__mart_trend"
       ],
       "last_run": {
-        "at": "2026-11-25T15:06:22.242549+00:00",
+        "at": "2026-11-29T19:57:58.917694+00:00",
         "year": 2022,
         "status": "SUCCESS"
       }
@@ -963,7 +963,7 @@
         "elezioni_provinciali__mart_voti_lista_collegio"
       ],
       "last_run": {
-        "at": "2026-11-25T15:10:45.951369+00:00",
+        "at": "2026-11-29T19:58:41.593468+00:00",
         "year": 2011,
         "status": "SUCCESS"
       }
@@ -1110,8 +1110,8 @@
         "elezioni_referendum__mart_trend"
       ],
       "last_run": {
-        "at": "2026-11-25T15:08:40.156576+00:00",
-        "year": 2026,
+        "at": "2026-11-29T19:58:39.325076+00:00",
+        "year": 2022,
         "status": "SUCCESS"
       }
     },
@@ -1240,11 +1240,12 @@
         }
       ],
       "mart_refs": [
-        "elezioni_regionali__mart_voti_lista_comune"
+        "elezioni_regionali__mart_partecipazione",
+        "elezioni_regionali__mart_voti_per_lista"
       ],
       "last_run": {
-        "at": "2026-11-25T15:10:00.794645+00:00",
-        "year": 2025,
+        "at": "2026-11-29T20:06:58.259245+00:00",
+        "year": 2001,
         "status": "SUCCESS"
       }
     },
@@ -1307,7 +1308,7 @@
         "sut_codici_comuni__mart_comuni"
       ],
       "last_run": {
-        "at": "2026-11-25T14:58:21.664093+00:00",
+        "at": "2026-11-04T10:54:55.889716+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1375,7 +1376,7 @@
         "sut_collegi_camera_comuni__mart_collegi_comuni"
       ],
       "last_run": {
-        "at": "2026-11-25T14:58:25.925304+00:00",
+        "at": "2026-11-04T10:54:59.891144+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1443,7 +1444,7 @@
         "sut_collegi_senato_comuni__mart_collegi_comuni"
       ],
       "last_run": {
-        "at": "2026-11-25T14:58:29.314112+00:00",
+        "at": "2026-11-04T10:55:03.640832+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1535,7 +1536,7 @@
         "sut_comuni_bridge__mart_comuni"
       ],
       "last_run": {
-        "at": "2026-11-25T14:58:30.615059+00:00",
+        "at": "2026-11-04T11:29:58.432078+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1614,10 +1615,20 @@
       "layout": "glob"
     },
     {
-      "slug": "elezioni_europee__mart_voti_lista_comune",
+      "slug": "elezioni_europee__mart_partecipazione",
       "dataset": "elezioni_europee",
-      "table": "mart_voti_lista_comune",
-      "layout": "glob"
+      "table": "mart_partecipazione",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "circoscrizione"
+      ]
+    },
+    {
+      "slug": "elezioni_europee__mart_voti_per_lista",
+      "dataset": "elezioni_europee",
+      "table": "mart_voti_per_lista",
+      "layout": "flat"
     },
     {
       "slug": "elezioni_politiche__mart_candidati",
@@ -1666,10 +1677,20 @@
       "layout": "glob"
     },
     {
-      "slug": "elezioni_regionali__mart_voti_lista_comune",
+      "slug": "elezioni_regionali__mart_partecipazione",
       "dataset": "elezioni_regionali",
-      "table": "mart_voti_lista_comune",
-      "layout": "glob"
+      "table": "mart_partecipazione",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "regione"
+      ]
+    },
+    {
+      "slug": "elezioni_regionali__mart_voti_per_lista",
+      "dataset": "elezioni_regionali",
+      "table": "mart_voti_per_lista",
+      "layout": "flat"
     },
     {
       "slug": "sut_codici_comuni__mart_comuni",

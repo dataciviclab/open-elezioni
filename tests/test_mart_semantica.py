@@ -24,6 +24,8 @@ POLITICHE = REPO_ROOT / "datasets" / "elezioni-politiche" / "sql"
 COMUNALI = REPO_ROOT / "datasets" / "elezioni-comunali" / "sql"
 REFERENDUM = REPO_ROOT / "datasets" / "elezioni-referendum" / "sql"
 PROVINCIALI = REPO_ROOT / "datasets" / "provinciali" / "sql"
+EUROPEE = REPO_ROOT / "datasets" / "elezioni-europee" / "sql"
+REGIONALI = REPO_ROOT / "datasets" / "elezioni-regionali" / "sql"
 
 
 def run_mart(sql_path: Path, columns: list[str], values: str) -> list[dict[str, Any]]:
@@ -124,8 +126,50 @@ def test_mart_comunali_voti_candidato_non_moltiplicati() -> None:
     assert row["elettori"] == 1000
 
 
-# ── Chiavi territoriali: i mart devono restare collegabili all'ISTAT ───────
+# ── Partecipazione: elettori mai sommati per riga lista ───────────────────
 
+
+@pytest.mark.regression
+@pytest.mark.parametrize(
+    ("sql_path", "dim"),
+    [
+        (EUROPEE / "mart_partecipazione.sql", "circoscrizione"),
+        (REGIONALI / "mart_partecipazione.sql", "regione"),
+    ],
+    ids=["europee", "regionali"],
+)
+def test_mart_partecipazione_elettori_per_comune(sql_path: Path, dim: str) -> None:
+    """Elettori e votanti sono per comune: si somma il MAX, non ogni riga lista.
+
+    Prima del fix la pagina explorer delle regionali mostrava l'affluenza di un
+    singolo comune al posto di quella della regione (Piemonte 2024: 71,3%
+    invece di 55,3%). Per le europee il totale elettori risultava 588,8 M
+    invece di 49,5 M (2024).
+    """
+    rows = run_mart(
+        sql_path,
+        columns=["data_elezione", dim, "comune", "elettori", "votanti"],
+        values=(
+            # comune A su 3 liste
+            "(DATE '2024-06-09','NORD-OVEST','COMUNE_A',1000,800),"
+            "(DATE '2024-06-09','NORD-OVEST','COMUNE_A',1000,800),"
+            "(DATE '2024-06-09','NORD-OVEST','COMUNE_A',1000,800),"
+            # comune B su 1 lista
+            "(DATE '2024-06-09','NORD-OVEST','COMUNE_B',500,400)"
+        ),
+    )
+
+    assert len(rows) == 1
+    row = rows[0]
+    assert row[dim] == "NORD-OVEST"
+    assert row["elettori"] == 1500, (
+        f"elettori {row['elettori']}: sommati per riga lista invece che per comune (1500)"
+    )
+    assert row["votanti"] == 1200
+    assert row["affluenza_pct"] == pytest.approx(80.0)
+
+
+# ── Chiavi territoriali: i mart devono restare collegabili all'ISTAT ───────
 _KEYS = ["codice_istat", "codice_belfiore", "codice_elettorale", "match_sut"]
 
 
