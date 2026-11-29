@@ -93,8 +93,11 @@
   Nuovo `tests/test_mart_semantica.py`: esegue i mart SQL su fixture DuckDB,
   con i casi che hanno rotto i dati.
 - aperto: restano anomalie di fonte non corrette qui (es. GAIRO 1996,
-  `voti_candidato` > `votanti` nel clean; 62 righe con `voti_lista` >
-  `votanti` servono un `id_lista` nel clean).
+  `voti_candidato` > `votanti` nel clean: 52 righe su 195.000, concentrate
+  1964-1996; 62 righe con `voti_lista` > `votanti`). La fonte DAIT non ha un
+  id di lista (solo `DESCRLISTA`), quindi le liste omonime non sono
+  distinguibili: il mart comunali espone `liste_omonime` (`COUNT(*)` nel
+  gruppo, 2.810 righe > 1, max 11) per rendere l'ambiguità visibile.
 
 ## D-009 — I mart elettorali aggregati davvero (europee, regionali)
 

@@ -124,6 +124,8 @@ def test_mart_comunali_voti_candidato_non_moltiplicati() -> None:
     )
     assert row["voti_lista"] == 60
     assert row["elettori"] == 1000
+    # L'ambiguità deve essere visibile al consumatore: 3 righe lista omonime.
+    assert row["liste_omonime"] == 3
 
 
 # ── Partecipazione: elettori mai sommati per riga lista ───────────────────

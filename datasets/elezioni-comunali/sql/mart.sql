@@ -23,6 +23,10 @@ SELECT
     SUM(COALESCE(voti_lista, 0)) AS voti_lista,
     MAX(COALESCE(seggi_lista, 0)) AS seggi_lista,
     MAX(COALESCE(elettori, 0)) AS elettori,
-    MAX(COALESCE(votanti, 0)) AS votanti
+    MAX(COALESCE(votanti, 0)) AS votanti,
+    -- Quante righe lista con lo stesso nome sono state aggregate qui.
+    -- 1 = nessuna ambiguità; >1 = liste omonime (la fonte non ha un id di
+    -- lista, quindi non sono distinguibili: `voti_lista` è la loro somma).
+    COUNT(*) AS liste_omonime
 FROM clean_input
 GROUP BY data_elezione, regione, provincia, comune, turno, candidato, lista
