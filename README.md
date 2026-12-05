@@ -43,11 +43,11 @@ per collegare voto, eletti e territorio.
 
 ## Tre modi per accedere
 
-### 1. Via MCP (Lab)
+### 1. Via MCP del Lab
 
-- `gcs_query(slug, sql)` — SQL sui parquet pubblicati
-- `toolkit_find` / `toolkit_dataset_overview` — scoperta e schema
-- `toolkit_registry_show repo=open-elezioni` — catalogo e stato run
+- `find(...)` / `explore(slug)` — scoperta, schema, anni e marts
+- `gcs_query(slug, sql)` — SQL sui parquet pubblicati (tabella `_data`)
+- per il catalogo e lo stato dei run in locale: `toolkit registry show open-elezioni`
 
 ### 2. Via DuckDB
 
