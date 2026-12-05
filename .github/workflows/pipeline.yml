@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "0 6 1 * *"
   workflow_dispatch:
+    inputs:
+      datasets:
+        description: "Uno o più slug separati da virgola (o path del dataset.yml). Vuoto = tutti. Vedi ADR-002."
+        required: false
+        default: ""
 
 concurrency:
   group: open-elezioni-pipeline-${{ github.event.pull_request.number || github.ref || 'schedule' }}
@@ -21,6 +26,9 @@ jobs:
     with:
       repo-slug: "open-elezioni"
       run-command: "make run-all"
+      detect-paths: "datasets support"
+      run-batch-command: "toolkit run --batch batch.txt"
+      datasets: ${{ inputs.datasets }}
       extra-env: "TOOLKIT_ALLOW_SCRIPT_SOURCE=1"
     permissions:
       contents: write
