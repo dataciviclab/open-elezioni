@@ -19,6 +19,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "Tornate 1964-2026 in ZIP/XLSX eterogenei: selezione e unione Liste+Scrutini in un CSV"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"

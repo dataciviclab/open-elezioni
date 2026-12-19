@@ -24,6 +24,8 @@ raw:
   sources:
     - name: "dait_storico_comuni"
       type: "script"
+      purpose: multi_source_union
+      reason: "40 CSV annuali DAIT (1986-2025) con URL map variabile e due ere di schema"
       primary: true
       client:
         timeout: 3600

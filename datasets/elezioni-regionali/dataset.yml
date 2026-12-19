@@ -19,6 +19,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "35 tornate 1970-2025 da unire, aggregando a comune dove la fonte è per sezione"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"

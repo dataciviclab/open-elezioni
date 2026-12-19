@@ -22,6 +22,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "38 ZIP Camera+Senato (19 tornate) da estrarre e unire in un CSV unico"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"

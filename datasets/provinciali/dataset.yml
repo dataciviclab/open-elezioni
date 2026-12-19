@@ -19,6 +19,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "8 anni 2004-2011 da TXT in ZIP con URL per data, normalizzati in un CSV"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"

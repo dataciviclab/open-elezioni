@@ -19,6 +19,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "10 tornate 1979-2024 in ZIP Eligendo con schemi/formati variabili, unite in un CSV"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"
