@@ -22,7 +22,8 @@ WITH base AS (
 sut AS (
     SELECT codice_istat, codice_belfiore, codice_elettorale, comune_norm
     FROM read_parquet('{support.sut_comuni.mart}')
-)
+),
+final AS (
 SELECT
     base.*,
     sut.codice_istat,
@@ -31,3 +32,5 @@ SELECT
     sut.codice_istat IS NOT NULL AS match_sut
 FROM base
 LEFT JOIN sut ON UPPER(TRIM(base.comune)) = sut.comune_norm
+)
+SELECT *, ROW_NUMBER() OVER (PARTITION BY data_elezione, regione, provincia, comune, num_quesito) AS occorrenza FROM final;

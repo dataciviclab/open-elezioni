@@ -39,9 +39,12 @@ clean:
     skip: 1
     all_varchar: true
   validate:
-    primary_key: [comune, collegio_uninominale]
-    not_null: [comune, sigla_provincia, collegio_uninominale]
     min_rows: 7000
+    not_null:
+      - comune
+      - sigla_provincia
+      - collegio_uninominale
+    primary_key: [comune, collegio_uninominale]
 
 mart:
   tables:
@@ -52,6 +55,11 @@ mart:
   validate:
     table_rules:
       mart_collegi_comuni:
+        required_columns: [comune_norm, sigla_norm, comune, sigla_provincia, circoscrizione, collegio_plurinominale, collegio_uninominale]
+        primary_key: [comune, collegio_uninominale]
+        not_null:
+          - comune
+          - collegio_uninominale
         min_rows: 7000
 
 validation:

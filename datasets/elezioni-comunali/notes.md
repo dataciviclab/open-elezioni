@@ -55,3 +55,10 @@ UTF-8 con BOM o ISO-8859-1, delimitatore punto e virgola.
 - Molte annualità hanno più tornate (1989: 31, 1991: 24, 2019: 6).
 - Alcuni ZIP (es. 2006, 2008) includono fogli XLSX accanto ai CSV;
   `iter_text_entries` filtra le entry non testuali.
+
+## Allineamento standard
+
+- Clean: 326096 righe, 20 colonne; chiave `[data_elezione, regione, provincia, comune, turno, candidato, lista, occorrenza]` unica; `not_null`: `[data_elezione, occorrenza]`; `min_rows`: 100.
+- `mart_voti_lista_comune`: 322573 righe, 13 colonne; chiave `[data_elezione, regione, provincia, comune, turno, candidato, lista]`; `not_null`: `[data_elezione]`; null: `provincia` 41, `comune` 41, `turno` 124196, `regione` 41, `lista` 1, `candidato` 124190.
+- Null nel clean: `provincia` 42, `regione` 42, `voti_lista` 2, `elettori` 2, `votanti` 2, `codice_elettorale` 9962, `comune` 42, `turno` 126053, `lista` 2, `elettori_maschi` 153166, `voti_candidato` 126047, `votanti_maschi` 153311, `candidato` 126047, `seggi_lista` 115, `codice_istat` 9962, `codice_belfiore` 9962, `schede_bianche` 38.
+- Componenti nullable della chiave: `mart_voti_lista_comune`: `regione` 41, `provincia` 41, `comune` 41, `turno` 124196, `candidato` 124190, `lista` 1; clean: `regione` 42, `provincia` 42, `comune` 42, `turno` 126053, `candidato` 126047, `lista` 2. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.

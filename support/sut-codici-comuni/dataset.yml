@@ -22,7 +22,13 @@ raw:
 
 clean:
   sql: "sql/clean.sql"
-  required_columns: [nr, comune, sigla, codice_elettorale, codice_istat, codice_belfiore]
+  required_columns:
+    - nr
+    - comune
+    - sigla
+    - codice_elettorale
+    - codice_istat
+    - codice_belfiore
   read:
     source: auto
     mode: latest
@@ -31,9 +37,13 @@ clean:
     header: true
     all_varchar: true
   validate:
-    primary_key: [codice_istat]
-    not_null: [comune, sigla, codice_istat, codice_belfiore]
     min_rows: 7000
+    not_null:
+      - comune
+      - sigla
+      - codice_istat
+      - codice_belfiore
+    primary_key: [codice_istat]
 
 mart:
   tables:
@@ -44,7 +54,10 @@ mart:
   validate:
     table_rules:
       mart_comuni:
+        required_columns: [codice_istat, comune, sigla, codice_belfiore, codice_elettorale]
         primary_key: [codice_istat]
+        not_null:
+          - codice_istat
         min_rows: 7000
 
 validation:

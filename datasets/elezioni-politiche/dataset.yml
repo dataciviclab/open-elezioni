@@ -6,6 +6,7 @@ dataset:
   source_id: "eligendo"
   tags: [politica, elezioni, politiche]
   category: politica
+  description: "Elezioni politiche 1948-2022: voti Camera e Senato per lista, collegio e comune, preferenze candidati e affluenza (Eligendo DAIT)."
   years: [2022]
   time_coverage:
     mode: full_series
@@ -29,7 +30,33 @@ raw:
 
 clean:
   sql: "sql/clean.sql"
-  required_columns: [data_elezione, camera_senato, circoscrizione, provincia, comune, collegio_plurinominale, collegio_uninominale, lista, descr_lista, cognome, nome, luogo_nascita, data_nascita, sesso]
+  required_columns:
+    - data_elezione
+    - camera_senato
+    - circoscrizione
+    - provincia
+    - comune
+    - collegio_plurinominale
+    - collegio_uninominale
+    - elettori_totali
+    - elettori_maschi
+    - votanti_totali
+    - votanti_maschi
+    - schede_biache
+    - lista
+    - voti_lista
+    - descr_lista
+    - cognome
+    - nome
+    - luogo_nascita
+    - data_nascita
+    - sesso
+    - voti_candidato
+    - codice_istat
+    - codice_belfiore
+    - codice_elettorale
+    - match_sut
+    - occorrenza
   read:
     mode: latest
     source: auto
@@ -38,8 +65,11 @@ clean:
     header: true
     quote: '"'
   validate:
-    not_null: [data_elezione]
     min_rows: 50000
+    not_null:
+      - data_elezione
+      - occorrenza
+    primary_key: [data_elezione, camera_senato, circoscrizione, provincia, comune, collegio_plurinominale, collegio_uninominale, lista, descr_lista, cognome, nome, luogo_nascita, data_nascita, sesso, occorrenza]
 
 mart:
   tables:
@@ -56,15 +86,38 @@ mart:
   validate:
     table_rules:
       mart_voti_elezioni_politiche:
+        required_columns: [data_elezione, anno, camera_senato, circoscrizione, provincia, comune, lista, descr_lista, tot_voti_lista, elettori_totali, votanti_totali, schede_biache, affluenza_pct, pct_lista_comune, codice_istat, codice_belfiore, codice_elettorale, match_sut]
+        primary_key: [data_elezione, camera_senato, circoscrizione, provincia, comune, lista, descr_lista]
+        not_null:
+          - data_elezione
+          - camera_senato
+          - circoscrizione
+          - comune
+          - lista
         min_rows: 10000
       mart_voti_per_lista:
+        required_columns: [anno, camera_senato, lista, descr_lista, tot_voti_lista, comuni, pct_lista]
+        primary_key: [anno, camera_senato, lista, descr_lista]
+        not_null:
+          - anno
+          - camera_senato
+          - lista
         min_rows: 100
       mart_candidati:
+        required_columns: [data_elezione, anno, camera_senato, circoscrizione, n_candidati, candidati_m, candidati_f, eta_media, eta_min, eta_max, under40_pct, over60_pct, quota_femminile_pct]
+        primary_key: [data_elezione, camera_senato, circoscrizione]
+        not_null:
+          - data_elezione
+          - camera_senato
+          - circoscrizione
         min_rows: 50
-        # Nota: candidati uninominali disponibili solo per 2018 e 2022
-        # (sistema Rosatellum). Tornate precedenti non hanno cognome/nome
-        # nei dati Eligendo processati dal preprocess.py.
       mart_trend:
+        required_columns: [anno, camera_senato, circoscrizione, affluenza_media_pct, votanti_totali, elettori_totali, comuni, primo_anno, ultimo_anno, prima_affluenza_pct, ultima_affluenza_pct, var_assoluta_punti, cagr_annuale_pct]
+        primary_key: [anno, camera_senato, circoscrizione]
+        not_null:
+          - anno
+          - camera_senato
+          - circoscrizione
         min_rows: 100
 
 validation:

@@ -23,3 +23,10 @@ UTF-8 con BOM, delimitatore punto e virgola.
 - 1979-2014: unico file per anno. 2024: formato con file separati per livComune e sezioni.
 - Anni pre-1994 hanno meno liste (11-13) vs picco 1999-2004 (25-26).
 - COL_MAP normalizza nomi colonna con regex case-insensitive.
+
+## Allineamento standard
+
+- Clean: 1189877 righe, 14 colonne; chiave `[data_elezione, circoscrizione, regione, provincia, comune, lista]` unica; `not_null`: `[data_elezione]`; `min_rows`: 100.
+- `mart_partecipazione`: 50 righe, 6 colonne; chiave `[anno, circoscrizione]`; `not_null`: `[anno, circoscrizione, elettori, votanti]`; null: nessuno.
+- `mart_voti_per_lista`: 169 righe, 4 colonne; chiave `[anno, lista]`; `not_null`: `[anno, lista, tot_voti_lista]`; null: nessuno.
+- Null nel clean: `codice_elettorale` 73956, `schede_bianche` 41, `codice_istat` 73956, `codice_belfiore` 73956.
