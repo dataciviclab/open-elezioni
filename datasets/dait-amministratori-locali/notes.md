@@ -94,3 +94,13 @@ I buchi sotto sono nei file raw del DAIT, non nel nostro processing. Verificati 
 - Run: 127.805 righe, readiness 8/8; 4 mart (le 3 storiche filtrate su comune + mart_profilo_livello su tutti i livelli)
 - Numeri chiave: 7.783 sindaci su 7.880 comuni; sindaci F 15,5% (età media 55,8); regione 03 (Lombardia) 23.558 amministratori totali
 - Pattern da mart_profilo_livello: più si sale di livello, meno donne (Sindaci com F 15,5% → Presidenti prov F 9,0% → Presidenti reg F 11,8%) e più età (55,8 → 54,9 → 58,3)
+
+## Allineamento standard
+
+- Clean: 127805 righe, 27 colonne; chiave `[anno, livello_ente, codice_dait_completo, cognome, nome, data_nascita, descrizione_carica, incarico, data_elezione, data_entrata_in_carica, lista_appartenenza, occorrenza]` unica; `not_null`: `[anno, livello_ente, descrizione_carica, occorrenza]`; `min_rows`: 125000.
+- `mart_profilo_carica`: 14 righe, 6 colonne; chiave `[descrizione_carica]`; `not_null`: `[descrizione_carica]`; null: `eta_media` 6.
+- `mart_profilo_demografico`: 16 righe, 8 colonne; chiave `[descrizione_carica, sesso]`; `not_null`: `[descrizione_carica, sesso]`; null: nessuno.
+- `mart_territorio`: 137 righe, 6 colonne; chiave `[codice_regione, descrizione_carica]`; `not_null`: `[codice_regione, descrizione_carica]`; null: `eta_media` 29.
+- `mart_profilo_livello`: 27 righe, 7 colonne; chiave `[livello_ente, descrizione_carica]`; `not_null`: `[livello_ente, descrizione_carica]`; null: `eta_media` 8.
+- Null nel clean: `luogo_nascita` 166, `codice_provincia` 866, `incarico` 119495, `data_elezione_max_carica` 126819, `professione` 39919, `popolazione_censita` 1852, `data_nascita` 147, `lista_appartenenza` 30196, `titolo_studio` 28339, `codice_istat` 1971, `codice_belfiore` 1971, `sesso` 147, `codice_elettorale` 1971, `codice_dait_completo` 1852, `sigla_provincia` 866, `codice_comune` 1852.
+- Componenti nullable della chiave: clean: `codice_dait_completo` 1852, `data_nascita` 147, `incarico` 119495, `lista_appartenenza` 30196. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.

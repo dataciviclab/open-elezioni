@@ -6,6 +6,7 @@ dataset:
   source_id: "eligendo"
   tags: [politica, elezioni, referendum]
   category: politica
+  description: "Referendum abrogativi e costituzionali 1974-2026: elettori, votanti, voti sì/no, schede e affluenza per quesito e comune/regione (Eligendo DAIT)."
   years: [1974, 1978, 1981, 1985, 1987, 1989, 1990, 1991, 1993, 1995, 1997, 1999, 2000, 2001, 2003, 2005, 2006, 2009, 2011, 2016, 2020, 2022, 2025, 2026]
   time_coverage: {start_year: 1974, end_year: 2026}
 
@@ -26,7 +27,26 @@ raw:
 
 clean:
   sql: "sql/clean.sql"
-  required_columns: [data_elezione, regione, provincia, comune, num_quesito]
+  required_columns:
+    - data_elezione
+    - regione
+    - provincia
+    - comune
+    - elettori_uomini
+    - elettori
+    - votanti_uomini
+    - votanti
+    - voti_si
+    - voti_no
+    - schede_nulle
+    - schede_bianche
+    - schede_contestate
+    - num_quesito
+    - codice_istat
+    - codice_belfiore
+    - codice_elettorale
+    - match_sut
+    - occorrenza
   read:
     mode: latest
     source: auto
@@ -36,10 +56,11 @@ clean:
     strict_mode: false
     ignore_errors: true
   validate:
-    not_null: [data_elezione]
-    # 90 e non 100: le tornate provinciali a quesito unico (1989, 1991)
-    # hanno 95 righe (una per provincia). Resta una soglia anti-output-vuoto.
     min_rows: 90
+    not_null:
+      - data_elezione
+      - occorrenza
+    primary_key: [data_elezione, regione, provincia, comune, num_quesito, occorrenza]
 
 mart:
   tables:
@@ -47,11 +68,24 @@ mart:
       sql: "sql/mart_voti_quesito_comune.sql"
     - name: "mart_trend"
       sql: "sql/mart_trend.sql"
+      years: [1974, 1978, 1981, 1985, 1987, 1989, 1990, 1991, 1993, 1995, 1997, 1999, 2000, 2001, 2003, 2005, 2006, 2009, 2011, 2016, 2020, 2022, 2025, 2026]
+      source_layer: clean
   validate:
     table_rules:
       mart_voti_quesito_comune:
+        required_columns: [data_elezione, anno, regione, provincia, comune, num_quesito, elettori, votanti, codice_istat, codice_belfiore, codice_elettorale, match_sut, voti_si, voti_no, schede_nulle, schede_bianche, schede_contestate, affluenza_pct, pct_si, pct_no, esito]
+        primary_key: [data_elezione, regione, provincia, comune, num_quesito]
+        not_null:
+          - data_elezione
+          - regione
+          - provincia
         min_rows: 90
       mart_trend:
+        required_columns: [regione, anno, affluenza_media_pct, unita_territoriali, primo_anno, ultimo_anno]
+        primary_key: [regione, anno]
+        not_null:
+          - regione
+          - anno
         min_rows: 10
 
 validation:

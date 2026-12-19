@@ -43,9 +43,15 @@ clean:
     header: true
     all_varchar: true
   validate:
-    primary_key: [codice_istat]
-    not_null: [comune, sigla, regione, provincia, codice_istat, codice_belfiore]
     min_rows: 7000
+    not_null:
+      - comune
+      - sigla
+      - regione
+      - provincia
+      - codice_istat
+      - codice_belfiore
+    primary_key: [codice_istat]
 
 mart:
   tables:
@@ -56,7 +62,10 @@ mart:
   validate:
     table_rules:
       mart_comuni:
+        required_columns: [comune_norm, ambiguous, codice_istat, codice_belfiore, codice_elettorale, sigla, regione, regione_norm, provincia, provincia_norm]
         primary_key: [comune_norm]
+        not_null:
+          - comune_norm
         min_rows: 7000
 
 validation:

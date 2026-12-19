@@ -6,6 +6,7 @@ dataset:
   source_id: "dait"
   tags: [politica, dait, amministratori, locali]
   category: politica
+  description: "Amministratori locali in carica (snapshot corrente 2026): sindaci, consiglieri, assessori comunali, provinciali e regionali con ente, carica, dati anagrafici, lista e dati elettorali (DAIT)."
   years: [2026]
   time_coverage: {start_year: 2026, end_year: 2026}
 
@@ -62,10 +63,42 @@ clean:
     ignore_errors: true
     null_padding: true
     dateformat: "%d/%m/%Y"
-  required_columns: [anno, livello_ente, codice_regione, codice_provincia, codice_comune, codice_dait_completo, denominazione_ente, sigla_provincia, popolazione_censita, cognome, nome, sesso, data_nascita, luogo_nascita, descrizione_carica, incarico, data_elezione, data_entrata_in_carica, data_elezione_max_carica, lista_appartenenza, titolo_studio, professione]
+  required_columns:
+    - anno
+    - livello_ente
+    - codice_regione
+    - codice_provincia
+    - codice_comune
+    - codice_dait_completo
+    - denominazione_ente
+    - sigla_provincia
+    - popolazione_censita
+    - cognome
+    - nome
+    - sesso
+    - data_nascita
+    - luogo_nascita
+    - descrizione_carica
+    - incarico
+    - data_elezione
+    - data_entrata_in_carica
+    - data_elezione_max_carica
+    - lista_appartenenza
+    - titolo_studio
+    - professione
+    - codice_istat
+    - codice_belfiore
+    - codice_elettorale
+    - match_sut
+    - occorrenza
   validate:
-    not_null: [anno, livello_ente, descrizione_carica]
     min_rows: 125000
+    not_null:
+      - anno
+      - livello_ente
+      - descrizione_carica
+      - occorrenza
+    primary_key: [anno, livello_ente, codice_dait_completo, cognome, nome, data_nascita, descrizione_carica, incarico, data_elezione, data_entrata_in_carica, lista_appartenenza, occorrenza]
 
 # --- MART LAYER ---
 # Mart analitiche:
@@ -90,20 +123,31 @@ mart:
   validate:
     table_rules:
       mart_profilo_carica:
-        required_columns: [descrizione_carica, n_amministratori, n_comuni, eta_media, quota_femmine_pct]
+        required_columns: [descrizione_carica, n_amministratori, n_comuni, eta_media, quota_femmine_pct, quota_maschi_pct]
         primary_key: [descrizione_carica]
+        not_null:
+          - descrizione_carica
         min_rows: 5
       mart_profilo_demografico:
-        required_columns: [descrizione_carica, sesso, n_amministratori, eta_media]
+        required_columns: [descrizione_carica, sesso, n_amministratori, eta_media, n_under_30, n_30_49, n_50_64, n_over_65]
         primary_key: [descrizione_carica, sesso]
+        not_null:
+          - descrizione_carica
+          - sesso
         min_rows: 5
       mart_territorio:
-        required_columns: [codice_regione, descrizione_carica, n_amministratori, quota_femmine_pct]
+        required_columns: [codice_regione, descrizione_carica, n_amministratori, n_comuni, quota_femmine_pct, eta_media]
         primary_key: [codice_regione, descrizione_carica]
+        not_null:
+          - codice_regione
+          - descrizione_carica
         min_rows: 20
       mart_profilo_livello:
-        required_columns: [livello_ente, descrizione_carica, n_amministratori, n_enti, eta_media, quota_femmine_pct]
+        required_columns: [livello_ente, descrizione_carica, n_amministratori, n_enti, eta_media, quota_femmine_pct, quota_maschi_pct]
         primary_key: [livello_ente, descrizione_carica]
+        not_null:
+          - livello_ente
+          - descrizione_carica
         min_rows: 10
 
 validation:

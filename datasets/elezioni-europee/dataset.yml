@@ -6,6 +6,7 @@ dataset:
   source_id: "eligendo"
   tags: [politica, elezioni, europee]
   category: politica
+  description: "Elezioni europee 1979-2024: voti per lista, elettori, votanti e schede per circoscrizione e comune (Eligendo DAIT)."
   years: [1979, 1984, 1989, 1994, 1999, 2004, 2009, 2014, 2019, 2024]
   time_coverage: {start_year: 1979, end_year: 2024}
 
@@ -26,7 +27,21 @@ raw:
 
 clean:
   sql: "sql/clean.sql"
-  required_columns: [data_elezione, circoscrizione, regione, provincia, comune, lista]
+  required_columns:
+    - data_elezione
+    - circoscrizione
+    - regione
+    - provincia
+    - comune
+    - lista
+    - voti_lista
+    - elettori
+    - votanti
+    - schede_bianche
+    - codice_istat
+    - codice_belfiore
+    - codice_elettorale
+    - match_sut
   read:
     mode: latest
     source: auto
@@ -36,8 +51,10 @@ clean:
     strict_mode: false
     ignore_errors: true
   validate:
-    not_null: [data_elezione]
     min_rows: 100
+    not_null:
+      - data_elezione
+    primary_key: [data_elezione, circoscrizione, regione, provincia, comune, lista]
 
 mart:
   # Aggregati veri, non il clean travestito: il vecchio `mart_voti_lista_comune`
@@ -54,12 +71,22 @@ mart:
   validate:
     table_rules:
       mart_partecipazione:
-        min_rows: 40
+        required_columns: [anno, circoscrizione, elettori, votanti, affluenza_pct, comuni]
         primary_key: [anno, circoscrizione]
-        not_null: [anno, circoscrizione, elettori, votanti]
+        not_null:
+          - anno
+          - circoscrizione
+          - elettori
+          - votanti
+        min_rows: 40
       mart_voti_per_lista:
+        required_columns: [anno, lista, tot_voti_lista, pct_voti]
+        primary_key: [anno, lista]
+        not_null:
+          - anno
+          - lista
+          - tot_voti_lista
         min_rows: 100
-        not_null: [anno, lista, tot_voti_lista]
 
 validation:
   fail_on_error: true

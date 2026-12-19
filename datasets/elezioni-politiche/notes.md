@@ -99,3 +99,13 @@ DATAELEZIONE; CODTIPOELEZIONE; CIRC-REG; COLLPLURI; COLLUNINOM; COMUNE; ELETTORI
 - popolazione_istat_comunale (comune) — astensione vs demografia
 - ispra_ru_base (comune) — voto vs ambiente
 - consip_consumi_convenzione (comune) — voto vs spesa pubblica
+
+## Allineamento standard
+
+- Clean: 3784837 righe, 26 colonne; chiave `[data_elezione, camera_senato, circoscrizione, provincia, comune, collegio_plurinominale, collegio_uninominale, lista, descr_lista, cognome, nome, luogo_nascita, data_nascita, sesso, occorrenza]` unica; `not_null`: `[data_elezione, occorrenza]`; `min_rows`: 50000.
+- `mart_voti_elezioni_politiche`: 3647835 righe, 18 colonne; chiave `[data_elezione, camera_senato, circoscrizione, provincia, comune, lista, descr_lista]`; `not_null`: `[data_elezione, camera_senato, circoscrizione, comune, lista]`; null: `affluenza_pct` 30, `codice_elettorale` 206339, `descr_lista` 3412976, `pct_lista_comune` 53, `schede_biache` 1657, `provincia` 1767478, `elettori_totali` 13, `codice_istat` 206339, `codice_belfiore` 206339.
+- `mart_voti_per_lista`: 1300 righe, 7 colonne; chiave `[anno, camera_senato, lista, descr_lista]`; `not_null`: `[anno, camera_senato, lista]`; null: `descr_lista` 1255.
+- `mart_candidati`: 172 righe, 13 colonne; chiave `[data_elezione, camera_senato, circoscrizione]`; `not_null`: `[data_elezione, camera_senato, circoscrizione]`; null: `eta_max` 28, `eta_media` 28, `eta_min` 28.
+- `mart_trend`: 929 righe, 13 colonne; chiave `[anno, camera_senato, circoscrizione]`; `not_null`: `[anno, camera_senato, circoscrizione]`; null: `cagr_annuale_pct` 38.
+- Null nel clean: `elettori_maschi` 2667266, `cognome` 3152925, `luogo_nascita` 3153138, `provincia` 1904198, `collegio_uninominale` 3283417, `nome` 3153138, `votanti_totali` 129160, `votanti_maschi` 2101613, `descr_lista` 3420576, `voti_candidato` 3282085, `collegio_plurinominale` 1882263, `voti_lista` 130492, `sesso` 3216962, `codice_elettorale` 215936, `elettori_totali` 129173, `codice_istat` 215936, `codice_belfiore` 215936, `schede_biache` 130817, `data_nascita` 3182267.
+- Componenti nullable della chiave: `mart_voti_elezioni_politiche`: `provincia` 1767478, `descr_lista` 3412976; `mart_voti_per_lista`: `descr_lista` 1255; clean: `provincia` 1904198, `collegio_plurinominale` 1882263, `collegio_uninominale` 3283417, `descr_lista` 3420576, `cognome` 3152925, `nome` 3153138, `luogo_nascita` 3153138, `data_nascita` 3182267, `sesso` 3216962. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.

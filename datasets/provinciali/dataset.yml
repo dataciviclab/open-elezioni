@@ -6,6 +6,7 @@ dataset:
   source_id: "eligendo"
   tags: [politica, elezioni, provinciali]
   category: politica
+  description: "Elezioni provinciali 2004-2011: voti per lista e candidato nei collegi provinciali, con elettori, votanti e schede (Eligendo DAIT)."
   years: [2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011]
   time_coverage: {start_year: 2004, end_year: 2011}
 
@@ -33,9 +34,18 @@ clean:
     - collegio
     - comune
     - turno
-    - lista
     - candidato
+    - lista
+    - voti_candidato
+    - voti_lista
+    - elettori
+    - elettori_maschi
+    - votanti
+    - votanti_maschi
+    - schede_bianche
     - codice_istat
+    - codice_belfiore
+    - codice_elettorale
     - match_sut
   read:
     mode: latest
@@ -46,8 +56,10 @@ clean:
     ignore_errors: true
     all_varchar: true
   validate:
-    not_null: [data_elezione]
     min_rows: 100
+    not_null:
+      - data_elezione
+    primary_key: [data_elezione, regione, provincia, collegio, comune, turno, candidato, lista]
 
 mart:
   tables:
@@ -58,6 +70,16 @@ mart:
   validate:
     table_rules:
       mart_voti_lista_collegio:
+        required_columns: [data_elezione, anno, regione, provincia, collegio, comune, lista, candidato, tot_voti_lista, voti_candidato, elettori, votanti, schede_bianche, codice_istat, codice_belfiore, codice_elettorale, match_sut]
+        primary_key: [data_elezione, regione, provincia, collegio, comune, lista, candidato]
+        not_null:
+          - data_elezione
+          - regione
+          - provincia
+          - collegio
+          - comune
+          - lista
+          - candidato
         min_rows: 100
 
 validation:

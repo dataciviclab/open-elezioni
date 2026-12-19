@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "open-elezioni",
   "source_repo": "dataciviclab/open-elezioni",
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-19",
   "gcs": {
     "clean": "year",
     "prefix": "open-elezioni/"
@@ -11,6 +11,7 @@
     {
       "slug": "dait_amministratori_locali",
       "name": "Dait Amministratori Locali",
+      "description": "Amministratori locali in carica (snapshot corrente 2026): sindaci, consiglieri, assessori comunali, provinciali e regionali con ente, carica, dati anagrafici, lista e dati elettorali (DAIT).",
       "source_id": "dait",
       "tags": [
         "politica",
@@ -163,6 +164,11 @@
           "name": "match_sut",
           "type": "BOOLEAN",
           "role": "dimension"
+        },
+        {
+          "name": "occorrenza",
+          "type": "BIGINT",
+          "role": "metric"
         }
       ],
       "mart_refs": [
@@ -180,6 +186,7 @@
     {
       "slug": "dait_amministratori_storico",
       "name": "Dait Amministratori Storico",
+      "description": "Serie storica degli amministratori locali dal 1986 al 2025 (snapshot 31/12): cariche comunali, provinciali e regionali con anagrafica, lista, date di carica e dati elettorali (DAIT).",
       "source_id": "dait",
       "tags": [
         "politica",
@@ -381,6 +388,11 @@
           "name": "professione",
           "type": "VARCHAR",
           "role": "dimension"
+        },
+        {
+          "name": "occorrenza",
+          "type": "BIGINT",
+          "role": "metric"
         }
       ],
       "mart_refs": [
@@ -396,6 +408,7 @@
     {
       "slug": "elezioni_comunali",
       "name": "Elezioni Comunali",
+      "description": "Elezioni comunali italiane 1964-2026: voti e seggi per lista e preferenze per candidato nei comuni e turni di ballottaggio (Eligendo DAIT).",
       "source_id": "eligendo",
       "tags": [
         "politica",
@@ -550,6 +563,11 @@
           "name": "match_sut",
           "type": "BOOLEAN",
           "role": "dimension"
+        },
+        {
+          "name": "occorrenza",
+          "type": "BIGINT",
+          "role": "metric"
         }
       ],
       "mart_refs": [
@@ -564,6 +582,7 @@
     {
       "slug": "elezioni_europee",
       "name": "Elezioni Europee",
+      "description": "Elezioni europee 1979-2024: voti per lista, elettori, votanti e schede per circoscrizione e comune (Eligendo DAIT).",
       "source_id": "eligendo",
       "tags": [
         "politica",
@@ -677,6 +696,7 @@
     {
       "slug": "elezioni_politiche",
       "name": "Elezioni Politiche",
+      "description": "Elezioni politiche 1948-2022: voti Camera e Senato per lista, collegio e comune, preferenze candidati e affluenza (Eligendo DAIT).",
       "source_id": "eligendo",
       "tags": [
         "politica",
@@ -820,6 +840,11 @@
           "name": "match_sut",
           "type": "BOOLEAN",
           "role": "dimension"
+        },
+        {
+          "name": "occorrenza",
+          "type": "BIGINT",
+          "role": "metric"
         }
       ],
       "mart_refs": [
@@ -837,6 +862,7 @@
     {
       "slug": "elezioni_provinciali",
       "name": "Elezioni Provinciali",
+      "description": "Elezioni provinciali 2004-2011: voti per lista e candidato nei collegi provinciali, con elettori, votanti e schede (Eligendo DAIT).",
       "source_id": "eligendo",
       "tags": [
         "politica",
@@ -972,6 +998,7 @@
     {
       "slug": "elezioni_referendum",
       "name": "Elezioni Referendum",
+      "description": "Referendum abrogativi e costituzionali 1974-2026: elettori, votanti, voti sì/no, schede e affluenza per quesito e comune/regione (Eligendo DAIT).",
       "source_id": "eligendo",
       "tags": [
         "politica",
@@ -1104,6 +1131,11 @@
           "name": "match_sut",
           "type": "BOOLEAN",
           "role": "dimension"
+        },
+        {
+          "name": "occorrenza",
+          "type": "BIGINT",
+          "role": "metric"
         }
       ],
       "mart_refs": [
@@ -1119,6 +1151,7 @@
     {
       "slug": "elezioni_regionali",
       "name": "Elezioni Regionali",
+      "description": "Elezioni regionali 1970-2025: voti per lista e preferenze per candidato nelle regioni, province e comuni, con elettori e votanti (Eligendo DAIT).",
       "source_id": "eligendo",
       "tags": [
         "politica",
@@ -1613,7 +1646,16 @@
       "slug": "elezioni_comunali__mart_voti_lista_comune",
       "dataset": "elezioni_comunali",
       "table": "mart_voti_lista_comune",
-      "layout": "glob"
+      "layout": "glob",
+      "primary_key": [
+        "data_elezione",
+        "regione",
+        "provincia",
+        "comune",
+        "turno",
+        "candidato",
+        "lista"
+      ]
     },
     {
       "slug": "elezioni_europee__mart_partecipazione",
@@ -1629,53 +1671,102 @@
       "slug": "elezioni_europee__mart_voti_per_lista",
       "dataset": "elezioni_europee",
       "table": "mart_voti_per_lista",
-      "layout": "flat"
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "lista"
+      ]
     },
     {
       "slug": "elezioni_politiche__mart_candidati",
       "dataset": "elezioni_politiche",
       "table": "mart_candidati",
       "layout": "year",
-      "year": 2022
+      "year": 2022,
+      "primary_key": [
+        "data_elezione",
+        "camera_senato",
+        "circoscrizione"
+      ]
     },
     {
       "slug": "elezioni_politiche__mart_trend",
       "dataset": "elezioni_politiche",
       "table": "mart_trend",
       "layout": "year",
-      "year": 2022
+      "year": 2022,
+      "primary_key": [
+        "anno",
+        "camera_senato",
+        "circoscrizione"
+      ]
     },
     {
       "slug": "elezioni_politiche__mart_voti_elezioni_politiche",
       "dataset": "elezioni_politiche",
       "table": "mart_voti_elezioni_politiche",
       "layout": "year",
-      "year": 2022
+      "year": 2022,
+      "primary_key": [
+        "data_elezione",
+        "camera_senato",
+        "circoscrizione",
+        "provincia",
+        "comune",
+        "lista",
+        "descr_lista"
+      ]
     },
     {
       "slug": "elezioni_politiche__mart_voti_per_lista",
       "dataset": "elezioni_politiche",
       "table": "mart_voti_per_lista",
       "layout": "year",
-      "year": 2022
+      "year": 2022,
+      "primary_key": [
+        "anno",
+        "camera_senato",
+        "lista",
+        "descr_lista"
+      ]
     },
     {
       "slug": "elezioni_provinciali__mart_voti_lista_collegio",
       "dataset": "elezioni_provinciali",
       "table": "mart_voti_lista_collegio",
-      "layout": "glob"
+      "layout": "glob",
+      "primary_key": [
+        "data_elezione",
+        "regione",
+        "provincia",
+        "collegio",
+        "comune",
+        "lista",
+        "candidato"
+      ]
     },
     {
       "slug": "elezioni_referendum__mart_trend",
       "dataset": "elezioni_referendum",
       "table": "mart_trend",
-      "layout": "glob"
+      "layout": "flat",
+      "primary_key": [
+        "regione",
+        "anno"
+      ]
     },
     {
       "slug": "elezioni_referendum__mart_voti_quesito_comune",
       "dataset": "elezioni_referendum",
       "table": "mart_voti_quesito_comune",
-      "layout": "glob"
+      "layout": "glob",
+      "primary_key": [
+        "data_elezione",
+        "regione",
+        "provincia",
+        "comune",
+        "num_quesito"
+      ]
     },
     {
       "slug": "elezioni_regionali__mart_partecipazione",
@@ -1691,7 +1782,11 @@
       "slug": "elezioni_regionali__mart_voti_per_lista",
       "dataset": "elezioni_regionali",
       "table": "mart_voti_per_lista",
-      "layout": "flat"
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "lista"
+      ]
     },
     {
       "slug": "sut_codici_comuni__mart_comuni",
@@ -1708,14 +1803,22 @@
       "dataset": "sut_collegi_camera_comuni",
       "table": "mart_collegi_comuni",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "comune",
+        "collegio_uninominale"
+      ]
     },
     {
       "slug": "sut_collegi_senato_comuni__mart_collegi_comuni",
       "dataset": "sut_collegi_senato_comuni",
       "table": "mart_collegi_comuni",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "comune",
+        "collegio_uninominale"
+      ]
     },
     {
       "slug": "sut_comuni_bridge__mart_comuni",

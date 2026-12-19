@@ -1,3 +1,4 @@
+WITH final AS (
 -- Clean: dait_amministratori_storico
 -- Fonte: preprocess.py → storico_amministratori.csv (serie 1986–2025)
 -- Il preprocess ha già unificato le due ere schema e prodotto header
@@ -48,3 +49,5 @@ SELECT
     normalize_string(titolo_studio)                              AS titolo_studio,
     normalize_string(professione)                                AS professione
 FROM raw_input
+)
+SELECT *, ROW_NUMBER() OVER (PARTITION BY anno_snapshot, codice_dait_completo, cognome, nome, data_nascita, livello_carica, descrizione_carica, incarico, data_elezione, data_inizio_carica, data_cessazione, lista_appartenenza) AS occorrenza FROM final;

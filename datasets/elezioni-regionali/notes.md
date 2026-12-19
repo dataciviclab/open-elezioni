@@ -134,3 +134,11 @@ TOOLKIT_ALLOW_SCRIPT_SOURCE=1 toolkit run -c datasets/elezioni-regionali/dataset
 Issue: https://github.com/DataCivicLab/dataset-incubator/issues/588
 Scorporata da: https://github.com/DataCivicLab/dataset-incubator/issues/523
 Fonte SO: `eligendo` (radar-only)
+
+## Allineamento standard
+
+- Clean: 1009965 righe, 16 colonne; chiave `[data_elezione, regione, circoscrizione, provincia, comune, candidato, lista]` unica; `not_null`: `[data_elezione]`; `min_rows`: 100.
+- `mart_partecipazione`: 173 righe, 6 colonne; chiave `[anno, regione]`; `not_null`: `[anno, regione, elettori, votanti]`; null: nessuno.
+- `mart_voti_per_lista`: 918 righe, 4 colonne; chiave `[anno, lista]`; `not_null`: `[anno, lista, tot_voti_lista]`; null: nessuno.
+- Null nel clean: `voti_lista` 1139, `codice_elettorale` 36833, `provincia` 42277, `lista` 1948, `voti_candidato` 345482, `schede_bianche` 353, `candidato` 344901, `codice_istat` 36833, `codice_belfiore` 36833, `circoscrizione` 829076.
+- Componenti nullable della chiave: clean: `circoscrizione` 829076, `provincia` 42277, `candidato` 344901, `lista` 1948. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.
