@@ -1278,7 +1278,7 @@
         "elezioni_regionali__mart_voti_per_lista"
       ],
       "last_run": {
-        "at": "2026-12-02T00:53:44.139825+00:00",
+        "at": "2026-12-19T20:41:12.137102+00:00",
         "year": 2025,
         "status": "SUCCESS"
       }
@@ -1570,7 +1570,7 @@
         "sut_comuni_bridge__mart_comuni"
       ],
       "last_run": {
-        "at": "2026-12-02T00:42:30.380729+00:00",
+        "at": "2026-12-19T20:39:53.479434+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
