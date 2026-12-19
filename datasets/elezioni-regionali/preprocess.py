@@ -457,6 +457,26 @@ def normalize_columns(header: list[str]) -> tuple[list[str], list[int]]:
     return norm, indices
 
 
+def _select_vote_pool(
+    votes_entries: list[tuple[str, list[dict]]],
+) -> list[tuple[str, list[dict]]]:
+    """Sceglie le entry di voto senza ripetere la stessa tornata.
+
+    Un solo ruolo per tornata: se c'e' uno scrutini con voti si usa quello
+    (esclude i file candidati, che ripetono gli stessi voti); a parita',
+    preferisce la granularita' comunale a quella per sezione.
+    """
+    scrutini = [(name, recs) for name, recs in votes_entries if "scrutini" in name.lower()]
+    pool = scrutini or votes_entries
+    # Lo ZIP può contenere sia il livello comune sia quello per sezione della
+    # stessa tornata (es. Liste&Candidati.csv e listeLivSez.csv nel 2024):
+    # concatenarli duplica ogni riga comune × lista × candidato.
+    comune_level = [
+        (name, recs) for name, recs in pool if not any(rec.get("sezione") for rec in recs)
+    ]
+    return comune_level or pool
+
+
 def process_url(url: str, election_date: str, is_zip: bool) -> list[dict]:
     """Scarica e normalizza una tornata Eligendo. Restituisce lista di dict.
 
@@ -481,19 +501,7 @@ def process_url(url: str, election_date: str, is_zip: bool) -> list[dict]:
         elif any(rec.get("elettori") for rec in records):
             turnout_entries.append((name, records))
 
-    # Un solo ruolo per tornata: se c'e' uno scrutini con voti si usa quello
-    # (esclude i file candidati, che ripetono gli stessi voti); a parita',
-    # preferisce la granularita' comunale a quella per sezione.
-    scrutini = [(name, recs) for name, recs in votes_entries if "scrutini" in name.lower()]
-    pool = scrutini or votes_entries
-    if scrutini:
-        comune_level = [
-            (name, recs)
-            for name, recs in scrutini
-            if not any(rec.get("sezione") for rec in recs)
-        ]
-        if comune_level:
-            pool = comune_level
+    pool = _select_vote_pool(votes_entries)
 
     for _name, records in pool:
         votes.extend(_aggregate_to_comune(records))
