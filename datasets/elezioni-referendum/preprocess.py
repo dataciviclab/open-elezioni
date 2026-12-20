@@ -12,7 +12,7 @@ import sys
 import zipfile
 
 from lab_connectors.http.download import download as _lab_download
-from toolkit.core.normalize import decode_bytes, normalize_columns_map, normalize_number
+from toolkit.core.normalize import decode_bytes, normalize_columns_map
 from toolkit.core.script_manifest import write_script_manifest
 
 SOURCES: dict[int, list[tuple[str, str, bool]]] = {
@@ -331,20 +331,6 @@ def parse_zip_bytes(raw: bytes, election_date: str) -> list[dict]:
             for cname, idx in zip(col_names, col_indices):
                 if idx < len(row):
                     val = row[idx].strip().strip('"')
-                    if cname in (
-                        "elettori",
-                        "elettori_uomini",
-                        "votanti",
-                        "votanti_uomini",
-                        "voti_si",
-                        "voti_no",
-                        "voti_validi",
-                        "schede_nulle",
-                        "schede_bianche",
-                        "schede_contestate",
-                        "num_quesito",
-                    ):
-                        val = normalize_number(val) or ""
                     rec[cname] = val
             if not rec.get("voti_no"):
                 validi, si = _num(rec.get("voti_validi")), _num(rec.get("voti_si"))
