@@ -264,6 +264,44 @@ def _to_int(value) -> int | None:
         return None
 
 
+IGNORED_RAW_COLUMNS = [
+    "ALTRONOME",
+    "ALTRO_NOME",
+    "CODTIPOELETTO",
+    "DATAELEZIONE",
+    "DATANASCITA",
+    "DATA_NASCITA",
+    "ELETTORIMASCHI",
+    "ELETTORI_DONNE",
+    "ELETTORI_M",
+    "ELETTORI_MASCHI",
+    "ELETTORI_UOMINI",
+    "LUOGONASCITA",
+    "LUOGO_NASCITA",
+    "NUMELETTORIMASCHI",
+    "NUMVOTANTIMASCHI",
+    "NUMVOTANTITOTALI",
+    "NUM_CANDIDATO",
+    "NUM_LISTA",
+    "SCHEDE_CONTESTATE",
+    "SCHEDE_NULLE",
+    "SESSO",
+    "SKNONVALIDE",
+    "SKNULLE",
+    "VOTANTIMASCHI",
+    "VOTANTI_DONNE",
+    "VOTANTI_M",
+    "VOTANTI_MASCHI",
+    "VOTANTI_PRIMA",
+    "VOTANTI_QUARTA",
+    "VOTANTI_SECONDA",
+    "VOTANTI_TERZA",
+    "VOTANTI_UOMINI",
+    "VOTIVALIDICAND",
+    "VOTIVALIDILISTE",
+]
+
+
 def _parse_entries(raw: bytes, is_zip: bool, url: str) -> list[tuple[str, list[list[str]]]]:
     """Entry tabellari dello ZIP (o il file singolo), con nome e righe."""
     if not is_zip:
@@ -284,7 +322,9 @@ def _parse_entries(raw: bytes, is_zip: bool, url: str) -> list[tuple[str, list[l
 
 def _records_from_rows(rows: list[list[str]], election_date: str) -> list[dict]:
     header = rows[0]
-    col_names, col_indices = normalize_columns_map(header, COL_MAP)
+    col_names, col_indices = normalize_columns_map(
+        header, COL_MAP, strict=True, ignore=IGNORED_RAW_COLUMNS
+    )
     records = []
     for row in rows[1:]:
         if not row or not any(cell.strip() for cell in row):

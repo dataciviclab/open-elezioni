@@ -257,11 +257,17 @@ def _num(value) -> int | None:
         return None
 
 
+IGNORED_RAW_COLUMNS = ["DATAELEZIONE", "ELETTORIM", "ELETTOR_IMASCHI", "VOTANTIM"]
+
+
 def _pick_header(rows: list[list[str]]) -> tuple[int | None, list[str], list[int]]:
     """Trova la riga di intestazione (alcuni file hanno un titolo davanti)."""
     for index, row in enumerate(rows[:6]):
         names, indices = normalize_columns_map(row, COL_MAP)
         if len(names) >= 3:
+            names, indices = normalize_columns_map(
+                row, COL_MAP, strict=True, ignore=IGNORED_RAW_COLUMNS
+            )
             return index, names, indices
     return None, [], []
 
@@ -302,7 +308,9 @@ def parse_zip_bytes(raw: bytes, election_date: str) -> list[dict]:
         title = ""
         if header_index is None:
             # Fonte senza intestazione (es. 1985): la prima riga e' gia' un record.
-            col_names, col_indices = normalize_columns_map(HEADERLESS_COLS, COL_MAP)
+            col_names, col_indices = normalize_columns_map(
+                HEADERLESS_COLS, COL_MAP, strict=True, ignore=IGNORED_RAW_COLUMNS
+            )
             data_rows = rows
         else:
             if header_index > 0:

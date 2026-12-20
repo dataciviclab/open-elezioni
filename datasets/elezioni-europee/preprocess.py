@@ -171,7 +171,12 @@ def process_url(url: str, election_date: str, is_zip: bool) -> list[dict]:
         return []
 
     header = raw_rows[0]
-    col_names, col_indices = normalize_columns_map(header, COL_MAP)
+    col_names, col_indices = normalize_columns_map(
+        header,
+        COL_MAP,
+        strict=True,
+        ignore=["ELETTORI_F", "VOTANTI_F", "NUMSCHEDECONTESTAT"],
+    )
 
     records = []
     for row in raw_rows[1:]:
