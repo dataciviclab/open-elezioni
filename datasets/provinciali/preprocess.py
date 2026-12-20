@@ -13,6 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from toolkit.core.script_manifest import write_script_manifest  # noqa: E402
+
 from _shared.eligendo import download_bytes, read_table, select_entries  # noqa: E402
 
 BASE_URL = "https://dait.interno.gov.it/documenti/opendata/provinciali"
@@ -127,6 +129,7 @@ def main() -> None:
         sys.exit(1)
 
     all_records: list[dict] = []
+    input_entries: list[dict] = []
     for date in dates:
         election_date = f"{date[:4]}-{date[4:6]}-{date[6:]}"
         url = f"{BASE_URL}/provinciali-{date}.zip"
@@ -140,6 +143,7 @@ def main() -> None:
         header, rows = read_table(data, name)
         records = records_from_rows(header, rows, election_date)
         print(f"    {len(records)} righe", file=sys.stderr)
+        input_entries.append({"url": url, "rows": len(records)})
         all_records.extend(records)
 
     if not all_records:
@@ -159,6 +163,21 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(all_records)
 
+    write_script_manifest(
+        inputs=input_entries,
+        output_rows=len(all_records),
+        transformations=[
+            {
+                "op": "select_entries",
+                "detail": "ZIP Eligendo: selezione TXT scrutini per data tornata",
+            },
+            {
+                "op": "normalize_columns",
+                "detail": "COL_MAP regex -> schema canonico; numeri normalizzati",
+            },
+        ],
+        source_files=["preprocess.py", "../_shared/eligendo.py"],
+    )
     print(f"Fatto: anno={year} totale={len(all_records)} righe -> {output}", file=sys.stderr)
 
 

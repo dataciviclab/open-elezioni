@@ -12,6 +12,7 @@ import sys
 import zipfile
 
 from lab_connectors.http.download import download as _lab_download
+from toolkit.core.script_manifest import write_script_manifest
 
 SOURCES: dict[int, list[tuple[str, str, bool]]] = {
     1974: [
@@ -395,10 +396,12 @@ def main():
         sys.exit(1)
 
     all_records: list[dict] = []
+    input_entries: list[dict] = []
     for url, election_date, is_zip in sources:
         print(f"  {election_date} -> download...", file=sys.stderr)
         records = process_zip(url, election_date)
         print(f"    {len(records)} righe", file=sys.stderr)
+        input_entries.append({"url": url, "rows": len(records)})
         all_records.extend(records)
 
     if not all_records:
@@ -440,6 +443,18 @@ def main():
         writer.writeheader()
         writer.writerows(all_records)
 
+    write_script_manifest(
+        inputs=input_entries,
+        output_rows=len(all_records),
+        transformations=[
+            {
+                "op": "select_entries",
+                "detail": "ZIP Eligendo: selezione scrutini; gestione 1985 senza header",
+            },
+            {"op": "normalize_columns", "detail": "COL_MAP regex -> schema canonico"},
+        ],
+        source_files=["preprocess.py"],
+    )
     print(f"Fatto: anno={year} totale={len(all_records)} righe -> {output}", file=sys.stderr)
 
 

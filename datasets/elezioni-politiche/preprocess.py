@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path
 
 from lab_connectors.http import download
+from toolkit.core.script_manifest import write_script_manifest
 
 CACHE_DIR = Path(__file__).resolve().parent / "cache"
 HEADER = [
@@ -306,15 +307,18 @@ def main():
     tmp = CACHE_DIR / "extracted"
     tmp.mkdir(parents=True, exist_ok=True)
     all_rows = []
+    input_entries: list[dict] = []
 
     for anno, date_str, ymd in ELECTIONS:
         cz = CACHE_DIR / f"cam-{ymd}.zip"
-        _dload(f"https://dait.interno.gov.it/documenti/opendata/camera/camera-{ymd}.zip", cz)
+        camera_url = f"https://dait.interno.gov.it/documenti/opendata/camera/camera-{ymd}.zip"
+        _dload(camera_url, cz)
         cd = tmp / "cam" / ymd
         cd.mkdir(parents=True, exist_ok=True)
         _extract(cz, cd)
         sz = CACHE_DIR / f"sen-{ymd}.zip"
-        _dload(f"https://dait.interno.gov.it/documenti/opendata/senato/senato-{ymd}.zip", sz)
+        senato_url = f"https://dait.interno.gov.it/documenti/opendata/senato/senato-{ymd}.zip"
+        _dload(senato_url, sz)
         sd = tmp / "sen" / ymd
         sd.mkdir(parents=True, exist_ok=True)
         _extract(sz, sd)
@@ -348,6 +352,7 @@ def main():
             )
 
         all_rows += rows
+        input_entries.extend([{"url": camera_url}, {"url": senato_url}])
         print(f"  {anno}: {len(rows)} righe", flush=True)
 
     if not all_rows:
@@ -357,6 +362,21 @@ def main():
         w = csv.DictWriter(f, fieldnames=HEADER)
         w.writeheader()
         w.writerows(all_rows)
+    write_script_manifest(
+        inputs=input_entries,
+        output_rows=len(all_rows),
+        transformations=[
+            {
+                "op": "select_entries",
+                "detail": "ZIP Camera+Senato per tornata: estrazione TXT/CSV e join/estrazione",
+            },
+            {
+                "op": "normalize_columns",
+                "detail": "parser di dominio per epoca -> schema canonico Camera+Senato",
+            },
+        ],
+        source_files=["preprocess.py"],
+    )
     print(f"\nFatto: {len(all_rows)} righe scritte in {output_path}", flush=True)
 
 

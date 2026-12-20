@@ -24,6 +24,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from toolkit.core.script_manifest import write_script_manifest
+
 BASE_URL = "https://dait.interno.gov.it/documenti"
 
 # Mappa anno → filename del CSV "comuni" sul portale DAIT.
@@ -267,6 +269,7 @@ def main() -> None:
     # Streaming: apre il CSV una volta, scrive anno per anno senza accumulare.
     total = 0
     failed: list[int] = []
+    input_entries: list[dict] = []
     with open(out_path, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(
             f, fieldnames=OUTPUT_COLS, delimiter=";",
@@ -275,10 +278,16 @@ def main() -> None:
         )
         writer.writeheader()
         for year in years:
+            year_rows = 0
             try:
                 for rec in parse_year(year, URL_MAP[year]):
                     writer.writerow(rec)
                     total += 1
+                    year_rows += 1
+                if year_rows:
+                    input_entries.append(
+                        {"url": f"{BASE_URL}/{URL_MAP[year]}", "rows": year_rows}
+                    )
             except Exception as exc:
                 print(f"  {year}: ERRORE {exc}", file=sys.stderr)
                 failed.append(year)
@@ -287,6 +296,21 @@ def main() -> None:
         print("Nessuna riga prodotta", file=sys.stderr)
         sys.exit(1)
 
+    write_script_manifest(
+        inputs=input_entries,
+        output_rows=total,
+        transformations=[
+            {
+                "op": "decode_mixed",
+                "detail": "encoding utf-8/latin-1 per anno con fallback",
+            },
+            {
+                "op": "normalize_columns",
+                "detail": "COL_MAP: unifica Era A (1986-2022) ed Era B (2023-2025)",
+            },
+        ],
+        source_files=["preprocess.py"],
+    )
     print(f"\nOutput: {out_path} — {total} righe totali", flush=True)
     if failed:
         print(f"Anni falliti: {failed}", file=sys.stderr)

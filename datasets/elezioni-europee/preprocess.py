@@ -12,6 +12,8 @@ import re
 import zipfile
 import urllib.request
 
+from toolkit.core.script_manifest import write_script_manifest
+
 SOURCES: dict[int, list[tuple[str, str, bool]]] = {
     1979: [
         (
@@ -243,10 +245,12 @@ def main():
         sys.exit(1)
 
     all_records: list[dict] = []
+    input_entries: list[dict] = []
     for url, election_date, is_zip in sources:
         print(f"  {election_date} -> download...", file=sys.stderr)
         records = process_url(url, election_date, is_zip)
         print(f"    {len(records)} righe", file=sys.stderr)
+        input_entries.append({"url": url, "rows": len(records)})
         all_records.extend(records)
 
     if not all_records:
@@ -286,6 +290,18 @@ def main():
         writer.writeheader()
         writer.writerows(all_records)
 
+    write_script_manifest(
+        inputs=input_entries,
+        output_rows=len(all_records),
+        transformations=[
+            {
+                "op": "select_entries",
+                "detail": "ZIP Eligendo: estrazione CSV/TXT scrutini (esclusi preferenze)",
+            },
+            {"op": "normalize_columns", "detail": "COL_MAP regex -> schema canonico"},
+        ],
+        source_files=["preprocess.py"],
+    )
     print(f"Fatto: anno={year} totale={len(all_records)} righe -> {output}", file=sys.stderr)
 
 
