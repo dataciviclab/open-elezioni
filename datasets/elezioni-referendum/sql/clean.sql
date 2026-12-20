@@ -7,16 +7,16 @@ WITH base AS (
         normalize_string(regione) AS regione,
         normalize_string(provincia) AS provincia,
         normalize_string(comune) AS comune,
-        normalize_italian_integer(elettori_uomini) AS elettori_uomini,
-        normalize_italian_integer(elettori) AS elettori,
-        normalize_italian_integer(votanti_uomini) AS votanti_uomini,
-        normalize_italian_integer(votanti) AS votanti,
-        normalize_italian_integer(voti_si) AS voti_si,
-        normalize_italian_integer(voti_no) AS voti_no,
-        normalize_italian_integer(schede_nulle) AS schede_nulle,
-        normalize_italian_integer(schede_bianche) AS schede_bianche,
-        normalize_italian_integer(schede_contestate) AS schede_contestate,
-        normalize_italian_integer(num_quesito) AS num_quesito
+        CAST(normalize_italian_integer(elettori_uomini) AS BIGINT) AS elettori_uomini,
+        CAST(normalize_italian_integer(elettori) AS BIGINT) AS elettori,
+        CAST(normalize_italian_integer(votanti_uomini) AS BIGINT) AS votanti_uomini,
+        CAST(normalize_italian_integer(votanti) AS BIGINT) AS votanti,
+        CAST(normalize_italian_integer(voti_si) AS BIGINT) AS voti_si,
+        CAST(normalize_italian_integer(voti_no) AS BIGINT) AS voti_no,
+        CAST(normalize_italian_integer(schede_nulle) AS BIGINT) AS schede_nulle,
+        CAST(normalize_italian_integer(schede_bianche) AS BIGINT) AS schede_bianche,
+        CAST(normalize_italian_integer(schede_contestate) AS BIGINT) AS schede_contestate,
+        CAST(normalize_italian_integer(num_quesito) AS BIGINT) AS num_quesito
     FROM raw_input
 ),
 sut AS (

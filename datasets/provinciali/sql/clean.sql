@@ -9,16 +9,16 @@ WITH base AS (
         normalize_string(provincia) AS provincia,
         normalize_string(collegio) AS collegio,
         normalize_string(comune) AS comune,
-        normalize_italian_integer(turno) AS turno,
+        CAST(normalize_italian_integer(turno) AS BIGINT) AS turno,
         normalize_string(candidato) AS candidato,
         normalize_string(lista) AS lista,
-        normalize_italian_integer(voti_candidato) AS voti_candidato,
-        normalize_italian_integer(voti_lista) AS voti_lista,
-        normalize_italian_integer(elettori) AS elettori,
-        normalize_italian_integer(elettori_maschi) AS elettori_maschi,
-        normalize_italian_integer(votanti) AS votanti,
-        normalize_italian_integer(votanti_maschi) AS votanti_maschi,
-        normalize_italian_integer(schede_bianche) AS schede_bianche
+        CAST(normalize_italian_integer(voti_candidato) AS BIGINT) AS voti_candidato,
+        CAST(normalize_italian_integer(voti_lista) AS BIGINT) AS voti_lista,
+        CAST(normalize_italian_integer(elettori) AS BIGINT) AS elettori,
+        CAST(normalize_italian_integer(elettori_maschi) AS BIGINT) AS elettori_maschi,
+        CAST(normalize_italian_integer(votanti) AS BIGINT) AS votanti,
+        CAST(normalize_italian_integer(votanti_maschi) AS BIGINT) AS votanti_maschi,
+        CAST(normalize_italian_integer(schede_bianche) AS BIGINT) AS schede_bianche
     FROM raw_input
 ),
 sut AS (
