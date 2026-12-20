@@ -52,6 +52,7 @@ clean:
     header: true
     strict_mode: false
     ignore_errors: true
+    all_varchar: true
   validate:
     min_rows: 100
     not_null:

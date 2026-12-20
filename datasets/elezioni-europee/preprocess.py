@@ -12,7 +12,7 @@ import re
 import zipfile
 import urllib.request
 
-from toolkit.core.normalize import decode_bytes, normalize_columns_map, normalize_number
+from toolkit.core.normalize import decode_bytes, normalize_columns_map
 from toolkit.core.script_manifest import write_script_manifest
 
 SOURCES: dict[int, list[tuple[str, str, bool]]] = {
@@ -186,17 +186,6 @@ def process_url(url: str, election_date: str, is_zip: bool) -> list[dict]:
         for name, idx in zip(col_names, col_indices):
             if idx < len(row):
                 val = row[idx].strip().strip('"')
-                if name in (
-                    "voti_lista",
-                    "elettori",
-                    "elettori_maschi",
-                    "votanti",
-                    "votanti_maschi",
-                    "schede_bianche",
-                    "num_lista",
-                    "sezione",
-                ):
-                    val = normalize_number(val) or ""
                 rec[name] = val
         records.append(rec)
 

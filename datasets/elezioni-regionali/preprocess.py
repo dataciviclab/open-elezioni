@@ -15,11 +15,7 @@ import sys
 import urllib.request
 import zipfile
 
-from toolkit.core.normalize import (
-    decode_bytes,
-    normalize_columns_map,
-    normalize_number,
-)
+from toolkit.core.normalize import decode_bytes, normalize_columns_map
 from toolkit.core.script_manifest import write_script_manifest
 
 # ── mappa anni → lista di (url, data_elezione, is_zip) ──────────────────
@@ -333,14 +329,6 @@ def _records_from_rows(rows: list[list[str]], election_date: str) -> list[dict]:
         for name, idx in zip(col_names, col_indices):
             if idx < len(row):
                 val = row[idx].strip().strip('"')
-                if name in (
-                    "elettori",
-                    "votanti",
-                    "schede_bianche",
-                    "voti_lista",
-                    "voti_candidato",
-                ):
-                    val = normalize_number(val) or ""
                 rec[name] = val
         if "cognome" in rec and "nome" in rec:
             rec["candidato"] = f"{rec.pop('cognome', '')} {rec.pop('nome', '')}".strip()

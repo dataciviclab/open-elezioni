@@ -5,13 +5,13 @@ WITH base AS (
         normalize_string(circoscrizione) AS circoscrizione,
         normalize_string(provincia) AS provincia,
         normalize_string(comune) AS comune,
-        cast_bigint(elettori) AS elettori,
-        cast_bigint(votanti) AS votanti,
-        cast_bigint(schede_bianche) AS schede_bianche,
+        normalize_italian_integer(elettori) AS elettori,
+        normalize_italian_integer(votanti) AS votanti,
+        normalize_italian_integer(schede_bianche) AS schede_bianche,
         normalize_string(candidato) AS candidato,
-        cast_bigint(voti_candidato) AS voti_candidato,
+        normalize_italian_integer(voti_candidato) AS voti_candidato,
         normalize_string(lista) AS lista,
-        cast_bigint(voti_lista) AS voti_lista
+        normalize_italian_integer(voti_lista) AS voti_lista
     FROM raw_input
 ),
 sut AS (
