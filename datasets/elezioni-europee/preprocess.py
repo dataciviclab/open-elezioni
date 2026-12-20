@@ -12,6 +12,7 @@ import re
 import zipfile
 import urllib.request
 
+from toolkit.core.normalize import decode_bytes, normalize_columns_map, normalize_number
 from toolkit.core.script_manifest import write_script_manifest
 
 SOURCES: dict[int, list[tuple[str, str, bool]]] = {
@@ -121,47 +122,9 @@ def download(url: str) -> bytes:
         return resp.read()
 
 
-def normalize_number(val: str) -> str:
-    val = val.strip().strip('"')
-    if not val or val in ("***", "-", "N.D."):
-        return ""
-    if "," in val:
-        val = val.replace(".", "").replace(",", ".")
-        if val.endswith(".0"):
-            val = val[:-2]
-    else:
-        val = val.replace(".", "")
-    return val
-
-
-def smart_decode(data: bytes) -> str:
-    for enc in ("utf-8-sig", "utf-8", "iso-8859-1", "cp1252"):
-        try:
-            return data.decode(enc)
-        except UnicodeDecodeError:
-            continue
-    return data.decode("utf-8", errors="replace")
-
-
 def parse_csv(content: str) -> list[list[str]]:
     reader = csv.reader(io.StringIO(content), delimiter=";")
     return [row for row in reader if any(cell.strip() for cell in row)]
-
-
-def normalize_columns(header: list[str]) -> tuple[list[str], list[int]]:
-    norm = []
-    indices = []
-    for i, col in enumerate(header):
-        col = col.strip().strip('"')
-        mapped = None
-        for pattern, name in COL_MAP:
-            if pattern.match(col):
-                mapped = name
-                break
-        if mapped:
-            norm.append(mapped)
-            indices.append(i)
-    return norm, indices
 
 
 def extract_scrutini(zf: zipfile.ZipFile) -> list[list[str]]:
@@ -192,7 +155,7 @@ def extract_scrutini(zf: zipfile.ZipFile) -> list[list[str]]:
     if name is None:
         return []
     content = zf.read(name)
-    decoded = smart_decode(content)
+    decoded = decode_bytes(content)
     return parse_csv(decoded)
 
 
@@ -202,13 +165,13 @@ def process_url(url: str, election_date: str, is_zip: bool) -> list[dict]:
         with zipfile.ZipFile(io.BytesIO(raw)) as zf:
             raw_rows = extract_scrutini(zf)
     else:
-        raw_rows = parse_csv(smart_decode(raw))
+        raw_rows = parse_csv(decode_bytes(raw))
 
     if not raw_rows:
         return []
 
     header = raw_rows[0]
-    col_names, col_indices = normalize_columns(header)
+    col_names, col_indices = normalize_columns_map(header, COL_MAP)
 
     records = []
     for row in raw_rows[1:]:
@@ -228,7 +191,7 @@ def process_url(url: str, election_date: str, is_zip: bool) -> list[dict]:
                     "num_lista",
                     "sezione",
                 ):
-                    val = normalize_number(val)
+                    val = normalize_number(val) or ""
                 rec[name] = val
         records.append(rec)
 

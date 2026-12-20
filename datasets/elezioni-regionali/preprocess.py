@@ -15,6 +15,11 @@ import sys
 import urllib.request
 import zipfile
 
+from toolkit.core.normalize import (
+    decode_bytes,
+    normalize_columns_map,
+    normalize_number,
+)
 from toolkit.core.script_manifest import write_script_manifest
 
 # ── mappa anni → lista di (url, data_elezione, is_zip) ──────────────────
@@ -250,32 +255,6 @@ def download(url: str) -> bytes:
         return resp.read()
 
 
-def normalize_number(val: str) -> str:
-    """Normalizza numero: rimuovi punti migliaia, trasforma virgola in punto.
-    Esempi: '1.234,56' → '1234.56', '5849,00' → '5849', '1234' → '1234'"""
-    val = val.strip().strip('"')
-    if not val or val in ("***", "-"):
-        return ""
-    if "," in val:
-        val = val.replace(".", "").replace(",", ".")
-        # Se era intero con virgola (.00), rimuovi la parte decimale
-        if val.endswith(".0"):
-            val = val[:-2]
-    else:
-        val = val.replace(".", "")
-    return val
-
-
-def smart_decode(data: bytes) -> str:
-    """Decode bytes tentando UTF-8 prima, poi latin-1/ISO-8859-1."""
-    for enc in ("utf-8-sig", "utf-8", "iso-8859-1", "cp1252"):
-        try:
-            return data.decode(enc)
-        except UnicodeDecodeError:
-            continue
-    return data.decode("utf-8", errors="replace")
-
-
 def _to_int(value) -> int | None:
     if value is None or value == "":
         return None
@@ -288,7 +267,7 @@ def _to_int(value) -> int | None:
 def _parse_entries(raw: bytes, is_zip: bool, url: str) -> list[tuple[str, list[list[str]]]]:
     """Entry tabellari dello ZIP (o il file singolo), con nome e righe."""
     if not is_zip:
-        return [(os.path.basename(url), parse_csv(smart_decode(raw)))]
+        return [(os.path.basename(url), parse_csv(decode_bytes(raw)))]
     entries: list[tuple[str, list[list[str]]]] = []
     with zipfile.ZipFile(io.BytesIO(raw)) as zf:
         for name in zf.namelist():
@@ -297,7 +276,7 @@ def _parse_entries(raw: bytes, is_zip: bool, url: str) -> list[tuple[str, list[l
                 continue
             if not base.lower().endswith((".csv", ".txt")):
                 continue
-            rows = parse_csv(smart_decode(zf.read(name)))
+            rows = parse_csv(decode_bytes(zf.read(name)))
             if rows:
                 entries.append((base, rows))
     return entries
@@ -305,7 +284,7 @@ def _parse_entries(raw: bytes, is_zip: bool, url: str) -> list[tuple[str, list[l
 
 def _records_from_rows(rows: list[list[str]], election_date: str) -> list[dict]:
     header = rows[0]
-    col_names, col_indices = normalize_columns(header)
+    col_names, col_indices = normalize_columns_map(header, COL_MAP)
     records = []
     for row in rows[1:]:
         if not row or not any(cell.strip() for cell in row):
@@ -321,7 +300,7 @@ def _records_from_rows(rows: list[list[str]], election_date: str) -> list[dict]:
                     "voti_lista",
                     "voti_candidato",
                 ):
-                    val = normalize_number(val)
+                    val = normalize_number(val) or ""
                 rec[name] = val
         if "cognome" in rec and "nome" in rec:
             rec["candidato"] = f"{rec.pop('cognome', '')} {rec.pop('nome', '')}".strip()
@@ -439,24 +418,6 @@ COL_MAP: list[tuple[re.Pattern, str]] = [
     (re.compile(r"^(VOTI_LISTA|VOTILISTA)$", re.I), "voti_lista"),
     (re.compile(r"^(VOTI_CAND(IDATO)?|VOTICAND(IDATO)?|VOTICANDIDLEADER)$", re.I), "voti_candidato"),
 ]
-
-
-def normalize_columns(header: list[str]) -> tuple[list[str], list[int]]:
-    """Mappa le colonne raw ai nomi standard.
-    Restituisce (nomi_normalizzati, indici_validi)."""
-    norm = []
-    indices = []
-    for i, col in enumerate(header):
-        col = col.strip().strip('"')
-        mapped = None
-        for pattern, name in COL_MAP:
-            if pattern.match(col):
-                mapped = name
-                break
-        if mapped:
-            norm.append(mapped)
-            indices.append(i)
-    return norm, indices
 
 
 def _select_vote_pool(

@@ -12,6 +12,7 @@ import sys
 import zipfile
 
 from lab_connectors.http.download import download as _lab_download
+from toolkit.core.normalize import decode_bytes, normalize_columns_map, normalize_number
 from toolkit.core.script_manifest import write_script_manifest
 
 SOURCES: dict[int, list[tuple[str, str, bool]]] = {
@@ -240,49 +241,11 @@ def download(url: str) -> bytes:
     return _lab_download(url, timeout=120)
 
 
-def normalize_number(val: str) -> str:
-    val = val.strip().strip('"')
-    if not val or val in ("***", "-", "N.D."):
-        return ""
-    if "," in val:
-        val = val.replace(".", "").replace(",", ".")
-        if val.endswith(".0"):
-            val = val[:-2]
-    else:
-        val = val.replace(".", "")
-    return val
-
-
-def smart_decode(data: bytes) -> str:
-    for enc in ("utf-8-sig", "utf-8", "iso-8859-1", "cp1252"):
-        try:
-            return data.decode(enc)
-        except UnicodeDecodeError:
-            continue
-    return data.decode("utf-8", errors="replace")
-
-
 def parse_csv(content: str) -> list[list[str]]:
     first_line = next((line for line in content.splitlines() if line.strip()), "")
     delimiter = "\t" if first_line.count("\t") > first_line.count(";") else ";"
     reader = csv.reader(io.StringIO(content, newline=""), delimiter=delimiter)
     return [row for row in reader if any(cell.strip() for cell in row)]
-
-
-def normalize_columns(header: list[str]) -> tuple[list[str], list[int]]:
-    norm = []
-    indices = []
-    for i, col in enumerate(header):
-        col = col.strip().strip('"')
-        mapped = None
-        for pattern, name in COL_MAP:
-            if pattern.match(col):
-                mapped = name
-                break
-        if mapped:
-            norm.append(mapped)
-            indices.append(i)
-    return norm, indices
 
 
 def _num(value) -> int | None:
@@ -297,7 +260,7 @@ def _num(value) -> int | None:
 def _pick_header(rows: list[list[str]]) -> tuple[int | None, list[str], list[int]]:
     """Trova la riga di intestazione (alcuni file hanno un titolo davanti)."""
     for index, row in enumerate(rows[:6]):
-        names, indices = normalize_columns(row)
+        names, indices = normalize_columns_map(row, COL_MAP)
         if len(names) >= 3:
             return index, names, indices
     return None, [], []
@@ -314,7 +277,7 @@ def parse_zip_bytes(raw: bytes, election_date: str) -> list[dict]:
                 continue
             if "votanti" in base.lower():
                 continue
-            rows = parse_csv(smart_decode(zf.read(name)))
+            rows = parse_csv(decode_bytes(zf.read(name)))
             if rows:
                 entries.append((base, rows))
 
@@ -339,7 +302,7 @@ def parse_zip_bytes(raw: bytes, election_date: str) -> list[dict]:
         title = ""
         if header_index is None:
             # Fonte senza intestazione (es. 1985): la prima riga e' gia' un record.
-            col_names, col_indices = normalize_columns(HEADERLESS_COLS)
+            col_names, col_indices = normalize_columns_map(HEADERLESS_COLS, COL_MAP)
             data_rows = rows
         else:
             if header_index > 0:
@@ -366,7 +329,7 @@ def parse_zip_bytes(raw: bytes, election_date: str) -> list[dict]:
                         "schede_contestate",
                         "num_quesito",
                     ):
-                        val = normalize_number(val)
+                        val = normalize_number(val) or ""
                     rec[cname] = val
             if not rec.get("voti_no"):
                 validi, si = _num(rec.get("voti_validi")), _num(rec.get("voti_si"))

@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from toolkit.core.normalize import normalize_columns_map  # noqa: E402
 from toolkit.core.script_manifest import write_script_manifest  # noqa: E402
 
 from _shared.eligendo import download_bytes, read_table, select_entries  # noqa: E402
@@ -29,19 +30,6 @@ DATES: dict[int, list[str]] = {
     2010: ["20100328", "20100530"],
     2011: ["20110515"],
 }
-
-NUMERIC_FIELDS = frozenset(
-    {
-        "turno",
-        "elettori",
-        "elettori_maschi",
-        "votanti",
-        "votanti_maschi",
-        "schede_bianche",
-        "voti_lista",
-        "voti_candidato",
-    }
-)
 
 COL_MAP: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"^REG(IONE)?$", re.I), "regione"),
@@ -72,36 +60,10 @@ COL_MAP: list[tuple[re.Pattern[str], str]] = [
 ]
 
 
-def normalize_number(val: str) -> str:
-    val = val.strip().strip('"')
-    if not val or val in ("***", "-", "N.D."):
-        return ""
-    if "," in val:
-        val = val.replace(".", "").replace(",", ".")
-        if val.endswith(".0"):
-            val = val[:-2]
-    else:
-        val = val.replace(".", "")
-    return val
-
-
-def normalize_columns(header: list[str]) -> tuple[list[str], list[int]]:
-    names: list[str] = []
-    indices: list[int] = []
-    for i, col in enumerate(header):
-        col = col.strip().strip('"')
-        for pattern, name in COL_MAP:
-            if pattern.match(col):
-                names.append(name)
-                indices.append(i)
-                break
-    return names, indices
-
-
 def records_from_rows(
     header: list[str], rows: list[list[str]], election_date: str
 ) -> list[dict]:
-    names, indices = normalize_columns(header)
+    names, indices = normalize_columns_map(header, COL_MAP, strict=True)
     records: list[dict] = []
     for row in rows:
         if not row or not any(cell.strip() for cell in row):
@@ -110,8 +72,6 @@ def records_from_rows(
         for name, idx in zip(names, indices):
             if idx < len(row):
                 val = row[idx].strip().strip('"')
-                if name in NUMERIC_FIELDS:
-                    val = normalize_number(val)
                 rec[name] = val
         if "cognome" in rec and "nome" in rec:
             rec["candidato"] = f"{rec.pop('cognome', '')} {rec.pop('nome', '')}".strip()
@@ -173,7 +133,7 @@ def main() -> None:
             },
             {
                 "op": "normalize_columns",
-                "detail": "COL_MAP regex -> schema canonico; numeri normalizzati",
+                "detail": "COL_MAP regex -> schema canonico; valori numerici lasciati raw (clean.sql li normalizza)",
             },
         ],
         source_files=["preprocess.py", "../_shared/eligendo.py"],

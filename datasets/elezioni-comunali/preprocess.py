@@ -19,6 +19,11 @@ _DATASETS_DIR = Path(__file__).resolve().parents[1]
 if str(_DATASETS_DIR) not in sys.path:
     sys.path.insert(0, str(_DATASETS_DIR))
 
+from toolkit.core.normalize import (  # noqa: E402
+    decode_bytes,
+    normalize_columns_map,
+    normalize_number,
+)
 from toolkit.core.script_manifest import write_script_manifest  # noqa: E402
 
 from _shared.eligendo import (  # noqa: E402
@@ -137,28 +142,6 @@ def download(url: str) -> bytes:
         return resp.read()
 
 
-def normalize_number(val: str) -> str:
-    val = val.strip().strip('"')
-    if not val or val in ("***", "-", "N.D."):
-        return ""
-    if "," in val:
-        val = val.replace(".", "").replace(",", ".")
-        if val.endswith(".0"):
-            val = val[:-2]
-    else:
-        val = val.replace(".", "")
-    return val
-
-
-def smart_decode(data: bytes) -> str:
-    for enc in ("utf-8-sig", "utf-8", "iso-8859-1", "cp1252"):
-        try:
-            return data.decode(enc)
-        except UnicodeDecodeError:
-            continue
-    return data.decode("utf-8", errors="replace")
-
-
 def parse_csv(content: str) -> list[list[str]]:
     reader = csv.reader(io.StringIO(content), delimiter=";")
     return [row for row in reader if any(cell.strip() for cell in row)]
@@ -180,23 +163,7 @@ def iter_text_entries(zf: zipfile.ZipFile):
             continue
         if not base.lower().endswith(TEXT_SUFFIXES):
             continue
-        yield base, parse_csv(smart_decode(zf.read(name)))
-
-
-def normalize_columns(header: list[str]) -> tuple[list[str], list[int]]:
-    norm = []
-    indices = []
-    for i, col in enumerate(header):
-        col = col.strip().strip('"')
-        mapped = None
-        for pattern, name in COL_MAP:
-            if pattern.match(col):
-                mapped = name
-                break
-        if mapped:
-            norm.append(mapped)
-            indices.append(i)
-    return norm, indices
+        yield base, parse_csv(decode_bytes(zf.read(name)))
 
 
 def extract_scrutini_from_txt(zf: zipfile.ZipFile) -> list[list[str]]:
@@ -217,7 +184,7 @@ def process_2016_2020(url: str, election_date: str) -> list[dict]:
         return []
 
     header = raw_rows[0]
-    col_names, col_indices = normalize_columns(header)
+    col_names, col_indices = normalize_columns_map(header, COL_MAP)
 
     records = []
     for row in raw_rows[1:]:
@@ -230,7 +197,7 @@ def process_2016_2020(url: str, election_date: str) -> list[dict]:
                 if name in ("elettori", "elettori_maschi", "votanti", "votanti_maschi",
                             "schede_bianche", "voti_candidato", "voti_lista",
                             "seggi_lista", "turno"):
-                    val = normalize_number(val)
+                    val = normalize_number(val) or ""
                 rec[name] = val
         if "cognome" in rec and "nome" in rec:
             rec["candidato"] = f"{rec.pop('cognome', '')} {rec.pop('nome', '')}".strip()
@@ -248,7 +215,7 @@ def process_2021(url: str, election_date: str) -> list[dict]:
         return []
 
     header = raw_rows[0]
-    col_names, col_indices = normalize_columns(header)
+    col_names, col_indices = normalize_columns_map(header, COL_MAP)
 
     records = []
     for row in raw_rows[1:]:
@@ -262,7 +229,7 @@ def process_2021(url: str, election_date: str) -> list[dict]:
                             "schede_bianche", "voti_candidato", "voti_lista",
                             "seggi_lista", "turno", "voti_validi_liste",
                             "voti_validi_candidato", "turno"):
-                    val = normalize_number(val)
+                    val = normalize_number(val) or ""
                 rec[name] = val
         if "cognome" in rec and "nome" in rec:
             rec["candidato"] = f"{rec.pop('cognome', '')} {rec.pop('nome', '')}".strip()
@@ -297,7 +264,7 @@ def process_2024(url: str, election_date: str) -> list[dict]:
     turnout_lookup = {}
     if scrutini:
         s_header = scrutini[0]
-        s_names, s_indices = normalize_columns(s_header)
+        s_names, s_indices = normalize_columns_map(s_header, COL_MAP)
         for row in scrutini[1:]:
             if not row or not any(cell.strip() for cell in row):
                 continue
@@ -307,7 +274,7 @@ def process_2024(url: str, election_date: str) -> list[dict]:
                     val = row[idx].strip().strip('"')
                     if name in ("elettori", "elettori_maschi", "votanti",
                                 "votanti_maschi", "schede_bianche", "turno"):
-                        val = normalize_number(val)
+                        val = normalize_number(val) or ""
                     vals[name] = val
             key = (vals.get("regione", ""), vals.get("provincia", ""),
                    vals.get("comune", ""), vals.get("turno", ""))
@@ -315,7 +282,7 @@ def process_2024(url: str, election_date: str) -> list[dict]:
 
     # Parse liste+candidati
     l_header = liste[0]
-    l_names, l_indices = normalize_columns(l_header)
+    l_names, l_indices = normalize_columns_map(l_header, COL_MAP)
 
     records = []
     for row in liste[1:]:
@@ -326,7 +293,7 @@ def process_2024(url: str, election_date: str) -> list[dict]:
             if idx < len(row):
                 val = row[idx].strip().strip('"')
                 if name in ("voti_candidato", "voti_lista", "seggi_lista", "turno"):
-                    val = normalize_number(val)
+                    val = normalize_number(val) or ""
                 rec[name] = val
         if "cognome" in rec and "nome" in rec:
             rec["candidato"] = f"{rec.pop('cognome', '')} {rec.pop('nome', '')}".strip()
@@ -354,7 +321,7 @@ def records_from_rows(
     inject: dict | None = None,
 ) -> list[dict]:
     """Normalizza header+righe di una tabella Eligendo in record canonici."""
-    col_names, col_indices = normalize_columns(header)
+    col_names, col_indices = normalize_columns_map(header, COL_MAP)
     records: list[dict] = []
     for row in rows:
         if not row or not any(cell.strip() for cell in row):
@@ -365,7 +332,7 @@ def records_from_rows(
             if idx < len(row):
                 val = row[idx].strip().strip('"')
                 if cname in NUMERIC_FIELDS:
-                    val = normalize_number(val)
+                    val = normalize_number(val) or ""
                 rec[cname] = val
         if "cognome" in rec and "nome" in rec:
             rec["candidato"] = f"{rec.pop('cognome', '')} {rec.pop('nome', '')}".strip()

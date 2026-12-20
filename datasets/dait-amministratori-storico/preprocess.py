@@ -24,6 +24,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from toolkit.core.normalize import decode_bytes
 from toolkit.core.script_manifest import write_script_manifest
 
 BASE_URL = "https://dait.interno.gov.it/documenti"
@@ -148,16 +149,6 @@ OUTPUT_COLS = [
 ]
 
 
-def smart_decode(data: bytes) -> str:
-    """Decodifica con fallback: utf-8 → latin-1 → replace."""
-    for enc in ("utf-8-sig", "utf-8", "iso-8859-1", "cp1252"):
-        try:
-            return data.decode(enc)
-        except UnicodeDecodeError:
-            continue
-    return data.decode("utf-8", errors="replace")
-
-
 def download(url: str, timeout: int = 120) -> bytes:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -194,7 +185,7 @@ def parse_year(year: int, filename: str):
     url = f"{BASE_URL}/{filename}"
     print(f"  {year}: download {filename} ...", flush=True)
     raw = download(url)
-    content = smart_decode(raw)
+    content = decode_bytes(raw)
     del raw  # libera subito i bytes grezzi
 
     # normalizza newline nel contenuto intero prima del parsing
