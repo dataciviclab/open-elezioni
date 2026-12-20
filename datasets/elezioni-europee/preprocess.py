@@ -267,6 +267,11 @@ def main():
                 "detail": "ZIP Eligendo: estrazione CSV/TXT scrutini (esclusi preferenze)",
             },
             {"op": "normalize_columns", "detail": "COL_MAP regex -> schema canonico"},
+            {
+                "op": "drop_columns",
+                "columns": ["ELETTORI_F", "VOTANTI_F", "NUMSCHEDECONTESTAT"],
+                "reason": "fuori schema clean corrente (totali/maschili e schede bianche)",
+            },
         ],
         source_files=["preprocess.py"],
     )

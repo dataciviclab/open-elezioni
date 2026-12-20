@@ -595,6 +595,11 @@ def main():
                 "op": "normalize_columns",
                 "detail": "COL_MAP regex -> schema canonico 12 colonne",
             },
+            {
+                "op": "drop_columns",
+                "columns": IGNORED_RAW_COLUMNS,
+                "reason": "fuori schema clean corrente (dettagli genere/sezione/schede non nel contratto)",
+            },
         ],
         source_files=["preprocess.py"],
     )

@@ -216,12 +216,19 @@ COL_MAP: list[tuple[re.Pattern, str]] = [
     (re.compile(r"^COMUNE$", re.I), "comune"),
     (re.compile(r"^SEZIONE$", re.I), "sezione"),
     (
-        re.compile(r"^(ELETTORI_UOMINI|ELETTORI_MASCHI|ELETTORIMASCHI|ELETTORI MASCHI)$", re.I),
+        re.compile(
+            r"^(ELETTORI_UOMINI|ELETTORI_MASCHI|ELETTORIMASCHI|ELETTORIM|"
+            r"ELETTOR_IMASCHI|ELETTORI MASCHI)$",
+            re.I,
+        ),
         "elettori_uomini",
     ),
     (re.compile(r"^(ELETTORI(TOT)?|ELETTORITOTALI)$", re.I), "elettori"),
     (
-        re.compile(r"^(VOTANTI_UOMINI|VOTANTI_MASCHI|VOTANTIMASCHI|VOTANTI MASCHI)$", re.I),
+        re.compile(
+            r"^(VOTANTI_UOMINI|VOTANTI_MASCHI|VOTANTIMASCHI|VOTANTIM|VOTANTI MASCHI)$",
+            re.I,
+        ),
         "votanti_uomini",
     ),
     (re.compile(r"^(VOTANTI(TOT)?|NUMVOTANTITOTALI)$", re.I), "votanti"),
@@ -257,7 +264,7 @@ def _num(value) -> int | None:
         return None
 
 
-IGNORED_RAW_COLUMNS = ["DATAELEZIONE", "ELETTORIM", "ELETTOR_IMASCHI", "VOTANTIM"]
+IGNORED_RAW_COLUMNS = ["DATAELEZIONE"]
 
 
 def _pick_header(rows: list[list[str]]) -> tuple[int | None, list[str], list[int]]:
@@ -423,6 +430,11 @@ def main():
                 "detail": "ZIP Eligendo: selezione scrutini; gestione 1985 senza header",
             },
             {"op": "normalize_columns", "detail": "COL_MAP regex -> schema canonico"},
+            {
+                "op": "drop_columns",
+                "columns": IGNORED_RAW_COLUMNS,
+                "reason": "DATAELEZIONE ridondante: data gia' iniettata dalla tornata",
+            },
         ],
         source_files=["preprocess.py"],
     )
