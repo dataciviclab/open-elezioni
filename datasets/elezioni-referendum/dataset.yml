@@ -19,6 +19,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "Tornate 1974-2026 in ZIP/CSV eterogenei (anche senza header) da unire in un CSV"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"
@@ -55,6 +57,7 @@ clean:
     header: true
     strict_mode: false
     ignore_errors: true
+    all_varchar: true
   validate:
     min_rows: 90
     not_null:

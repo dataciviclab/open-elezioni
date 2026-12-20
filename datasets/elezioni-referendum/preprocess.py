@@ -12,6 +12,8 @@ import sys
 import zipfile
 
 from lab_connectors.http.download import download as _lab_download
+from toolkit.core.normalize import decode_bytes, normalize_columns_map
+from toolkit.core.script_manifest import write_script_manifest
 
 SOURCES: dict[int, list[tuple[str, str, bool]]] = {
     1974: [
@@ -214,12 +216,19 @@ COL_MAP: list[tuple[re.Pattern, str]] = [
     (re.compile(r"^COMUNE$", re.I), "comune"),
     (re.compile(r"^SEZIONE$", re.I), "sezione"),
     (
-        re.compile(r"^(ELETTORI_UOMINI|ELETTORI_MASCHI|ELETTORIMASCHI|ELETTORI MASCHI)$", re.I),
+        re.compile(
+            r"^(ELETTORI_UOMINI|ELETTORI_MASCHI|ELETTORIMASCHI|ELETTORIM|"
+            r"ELETTOR_IMASCHI|ELETTORI MASCHI)$",
+            re.I,
+        ),
         "elettori_uomini",
     ),
     (re.compile(r"^(ELETTORI(TOT)?|ELETTORITOTALI)$", re.I), "elettori"),
     (
-        re.compile(r"^(VOTANTI_UOMINI|VOTANTI_MASCHI|VOTANTIMASCHI|VOTANTI MASCHI)$", re.I),
+        re.compile(
+            r"^(VOTANTI_UOMINI|VOTANTI_MASCHI|VOTANTIMASCHI|VOTANTIM|VOTANTI MASCHI)$",
+            re.I,
+        ),
         "votanti_uomini",
     ),
     (re.compile(r"^(VOTANTI(TOT)?|NUMVOTANTITOTALI)$", re.I), "votanti"),
@@ -239,49 +248,11 @@ def download(url: str) -> bytes:
     return _lab_download(url, timeout=120)
 
 
-def normalize_number(val: str) -> str:
-    val = val.strip().strip('"')
-    if not val or val in ("***", "-", "N.D."):
-        return ""
-    if "," in val:
-        val = val.replace(".", "").replace(",", ".")
-        if val.endswith(".0"):
-            val = val[:-2]
-    else:
-        val = val.replace(".", "")
-    return val
-
-
-def smart_decode(data: bytes) -> str:
-    for enc in ("utf-8-sig", "utf-8", "iso-8859-1", "cp1252"):
-        try:
-            return data.decode(enc)
-        except UnicodeDecodeError:
-            continue
-    return data.decode("utf-8", errors="replace")
-
-
 def parse_csv(content: str) -> list[list[str]]:
     first_line = next((line for line in content.splitlines() if line.strip()), "")
     delimiter = "\t" if first_line.count("\t") > first_line.count(";") else ";"
     reader = csv.reader(io.StringIO(content, newline=""), delimiter=delimiter)
     return [row for row in reader if any(cell.strip() for cell in row)]
-
-
-def normalize_columns(header: list[str]) -> tuple[list[str], list[int]]:
-    norm = []
-    indices = []
-    for i, col in enumerate(header):
-        col = col.strip().strip('"')
-        mapped = None
-        for pattern, name in COL_MAP:
-            if pattern.match(col):
-                mapped = name
-                break
-        if mapped:
-            norm.append(mapped)
-            indices.append(i)
-    return norm, indices
 
 
 def _num(value) -> int | None:
@@ -293,11 +264,17 @@ def _num(value) -> int | None:
         return None
 
 
+IGNORED_RAW_COLUMNS = ["DATAELEZIONE"]
+
+
 def _pick_header(rows: list[list[str]]) -> tuple[int | None, list[str], list[int]]:
     """Trova la riga di intestazione (alcuni file hanno un titolo davanti)."""
     for index, row in enumerate(rows[:6]):
-        names, indices = normalize_columns(row)
+        names, indices = normalize_columns_map(row, COL_MAP)
         if len(names) >= 3:
+            names, indices = normalize_columns_map(
+                row, COL_MAP, strict=True, ignore=IGNORED_RAW_COLUMNS
+            )
             return index, names, indices
     return None, [], []
 
@@ -313,7 +290,7 @@ def parse_zip_bytes(raw: bytes, election_date: str) -> list[dict]:
                 continue
             if "votanti" in base.lower():
                 continue
-            rows = parse_csv(smart_decode(zf.read(name)))
+            rows = parse_csv(decode_bytes(zf.read(name)))
             if rows:
                 entries.append((base, rows))
 
@@ -338,7 +315,9 @@ def parse_zip_bytes(raw: bytes, election_date: str) -> list[dict]:
         title = ""
         if header_index is None:
             # Fonte senza intestazione (es. 1985): la prima riga e' gia' un record.
-            col_names, col_indices = normalize_columns(HEADERLESS_COLS)
+            col_names, col_indices = normalize_columns_map(
+                HEADERLESS_COLS, COL_MAP, strict=True, ignore=IGNORED_RAW_COLUMNS
+            )
             data_rows = rows
         else:
             if header_index > 0:
@@ -352,20 +331,6 @@ def parse_zip_bytes(raw: bytes, election_date: str) -> list[dict]:
             for cname, idx in zip(col_names, col_indices):
                 if idx < len(row):
                     val = row[idx].strip().strip('"')
-                    if cname in (
-                        "elettori",
-                        "elettori_uomini",
-                        "votanti",
-                        "votanti_uomini",
-                        "voti_si",
-                        "voti_no",
-                        "voti_validi",
-                        "schede_nulle",
-                        "schede_bianche",
-                        "schede_contestate",
-                        "num_quesito",
-                    ):
-                        val = normalize_number(val)
                     rec[cname] = val
             if not rec.get("voti_no"):
                 validi, si = _num(rec.get("voti_validi")), _num(rec.get("voti_si"))
@@ -395,10 +360,12 @@ def main():
         sys.exit(1)
 
     all_records: list[dict] = []
+    input_entries: list[dict] = []
     for url, election_date, is_zip in sources:
         print(f"  {election_date} -> download...", file=sys.stderr)
         records = process_zip(url, election_date)
         print(f"    {len(records)} righe", file=sys.stderr)
+        input_entries.append({"url": url, "rows": len(records)})
         all_records.extend(records)
 
     if not all_records:
@@ -440,6 +407,23 @@ def main():
         writer.writeheader()
         writer.writerows(all_records)
 
+    write_script_manifest(
+        inputs=input_entries,
+        output_rows=len(all_records),
+        transformations=[
+            {
+                "op": "select_entries",
+                "detail": "ZIP Eligendo: selezione scrutini; gestione 1985 senza header",
+            },
+            {"op": "normalize_columns", "detail": "COL_MAP regex -> schema canonico"},
+            {
+                "op": "drop_columns",
+                "columns": IGNORED_RAW_COLUMNS,
+                "reason": "DATAELEZIONE ridondante: data gia' iniettata dalla tornata",
+            },
+        ],
+        source_files=["preprocess.py"],
+    )
     print(f"Fatto: anno={year} totale={len(all_records)} righe -> {output}", file=sys.stderr)
 
 

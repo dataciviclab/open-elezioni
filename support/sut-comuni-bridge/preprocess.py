@@ -17,6 +17,7 @@ import io
 import sys
 
 from lab_connectors.http.download import download as _download
+from toolkit.core.script_manifest import write_script_manifest
 
 BASE = "https://dait.interno.gov.it/territorio-e-autonomie-locali/indice-sut/open-data"
 CODICI_URL = f"{BASE}/elenco-codici-comuni-csv.php"
@@ -88,6 +89,15 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(records)
 
+    write_script_manifest(
+        inputs=[{"url": CODICI_URL}, {"url": SEZIONI_URL}],
+        output_rows=len(records),
+        transformations=[
+            {"op": "strip_excel_codes", "detail": "codici `=\"069001\"` -> `069001`"},
+            {"op": "join_on_istat", "detail": "join codici comuni + sezioni per nome regione/provincia"},
+        ],
+        source_files=["preprocess.py"],
+    )
     print(f"bridge: {len(records)} comuni -> {output}", file=sys.stderr)
 
 

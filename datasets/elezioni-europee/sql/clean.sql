@@ -6,10 +6,10 @@ WITH base AS (
         normalize_string(provincia) AS provincia,
         normalize_string(comune) AS comune,
         normalize_string(lista) AS lista,
-        cast_bigint(voti_lista) AS voti_lista,
-        cast_bigint(elettori) AS elettori,
-        cast_bigint(votanti) AS votanti,
-        cast_bigint(schede_bianche) AS schede_bianche
+        CAST(normalize_italian_integer(voti_lista) AS BIGINT) AS voti_lista,
+        CAST(normalize_italian_integer(elettori) AS BIGINT) AS elettori,
+        CAST(normalize_italian_integer(votanti) AS BIGINT) AS votanti,
+        CAST(normalize_italian_integer(schede_bianche) AS BIGINT) AS schede_bianche
     FROM raw_input
 ),
 sut AS (

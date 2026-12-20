@@ -14,6 +14,7 @@ from datetime import date, datetime
 from fnmatch import fnmatch
 
 from lab_connectors.http.download import download as _download
+from toolkit.core.normalize import decode_bytes
 
 XLSX_EXTS = (".xlsx", ".xlsm")
 
@@ -53,7 +54,7 @@ def read_table(data: bytes, name: str) -> tuple[list[str], list[list[str]]]:
     """Legge un CSV/TXT (delim ;) o un foglio XLSX e restituisce (header, righe)."""
     if name.lower().endswith(XLSX_EXTS):
         return _read_excel(data)
-    text = _smart_decode(data)
+    text = decode_bytes(data)
     rows = [
         row
         for row in csv.reader(io.StringIO(text), delimiter=";")
@@ -115,15 +116,6 @@ def _cell_to_str(value) -> str:
     if isinstance(value, date):
         return value.isoformat()
     return str(value).strip()
-
-
-def _smart_decode(data: bytes) -> str:
-    for encoding in ("utf-8-sig", "utf-8", "iso-8859-1", "cp1252"):
-        try:
-            return data.decode(encoding)
-        except UnicodeDecodeError:
-            continue
-    return data.decode("utf-8", errors="replace")
 
 
 def _safe_name(name: str) -> str:

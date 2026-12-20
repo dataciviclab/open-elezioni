@@ -15,6 +15,9 @@ import sys
 import urllib.request
 import zipfile
 
+from toolkit.core.normalize import decode_bytes, normalize_columns_map
+from toolkit.core.script_manifest import write_script_manifest
+
 # ── mappa anni → lista di (url, data_elezione, is_zip) ──────────────────
 SOURCES: dict[int, list[tuple[str, str, bool]]] = {
     1970: [
@@ -248,32 +251,6 @@ def download(url: str) -> bytes:
         return resp.read()
 
 
-def normalize_number(val: str) -> str:
-    """Normalizza numero: rimuovi punti migliaia, trasforma virgola in punto.
-    Esempi: '1.234,56' → '1234.56', '5849,00' → '5849', '1234' → '1234'"""
-    val = val.strip().strip('"')
-    if not val or val in ("***", "-"):
-        return ""
-    if "," in val:
-        val = val.replace(".", "").replace(",", ".")
-        # Se era intero con virgola (.00), rimuovi la parte decimale
-        if val.endswith(".0"):
-            val = val[:-2]
-    else:
-        val = val.replace(".", "")
-    return val
-
-
-def smart_decode(data: bytes) -> str:
-    """Decode bytes tentando UTF-8 prima, poi latin-1/ISO-8859-1."""
-    for enc in ("utf-8-sig", "utf-8", "iso-8859-1", "cp1252"):
-        try:
-            return data.decode(enc)
-        except UnicodeDecodeError:
-            continue
-    return data.decode("utf-8", errors="replace")
-
-
 def _to_int(value) -> int | None:
     if value is None or value == "":
         return None
@@ -283,10 +260,48 @@ def _to_int(value) -> int | None:
         return None
 
 
+IGNORED_RAW_COLUMNS = [
+    "ALTRONOME",
+    "ALTRO_NOME",
+    "CODTIPOELETTO",
+    "DATAELEZIONE",
+    "DATANASCITA",
+    "DATA_NASCITA",
+    "ELETTORIMASCHI",
+    "ELETTORI_DONNE",
+    "ELETTORI_M",
+    "ELETTORI_MASCHI",
+    "ELETTORI_UOMINI",
+    "LUOGONASCITA",
+    "LUOGO_NASCITA",
+    "NUMELETTORIMASCHI",
+    "NUMVOTANTIMASCHI",
+    "NUMVOTANTITOTALI",
+    "NUM_CANDIDATO",
+    "NUM_LISTA",
+    "SCHEDE_CONTESTATE",
+    "SCHEDE_NULLE",
+    "SESSO",
+    "SKNONVALIDE",
+    "SKNULLE",
+    "VOTANTIMASCHI",
+    "VOTANTI_DONNE",
+    "VOTANTI_M",
+    "VOTANTI_MASCHI",
+    "VOTANTI_PRIMA",
+    "VOTANTI_QUARTA",
+    "VOTANTI_SECONDA",
+    "VOTANTI_TERZA",
+    "VOTANTI_UOMINI",
+    "VOTIVALIDICAND",
+    "VOTIVALIDILISTE",
+]
+
+
 def _parse_entries(raw: bytes, is_zip: bool, url: str) -> list[tuple[str, list[list[str]]]]:
     """Entry tabellari dello ZIP (o il file singolo), con nome e righe."""
     if not is_zip:
-        return [(os.path.basename(url), parse_csv(smart_decode(raw)))]
+        return [(os.path.basename(url), parse_csv(decode_bytes(raw)))]
     entries: list[tuple[str, list[list[str]]]] = []
     with zipfile.ZipFile(io.BytesIO(raw)) as zf:
         for name in zf.namelist():
@@ -295,7 +310,7 @@ def _parse_entries(raw: bytes, is_zip: bool, url: str) -> list[tuple[str, list[l
                 continue
             if not base.lower().endswith((".csv", ".txt")):
                 continue
-            rows = parse_csv(smart_decode(zf.read(name)))
+            rows = parse_csv(decode_bytes(zf.read(name)))
             if rows:
                 entries.append((base, rows))
     return entries
@@ -303,7 +318,9 @@ def _parse_entries(raw: bytes, is_zip: bool, url: str) -> list[tuple[str, list[l
 
 def _records_from_rows(rows: list[list[str]], election_date: str) -> list[dict]:
     header = rows[0]
-    col_names, col_indices = normalize_columns(header)
+    col_names, col_indices = normalize_columns_map(
+        header, COL_MAP, strict=True, ignore=IGNORED_RAW_COLUMNS
+    )
     records = []
     for row in rows[1:]:
         if not row or not any(cell.strip() for cell in row):
@@ -312,14 +329,6 @@ def _records_from_rows(rows: list[list[str]], election_date: str) -> list[dict]:
         for name, idx in zip(col_names, col_indices):
             if idx < len(row):
                 val = row[idx].strip().strip('"')
-                if name in (
-                    "elettori",
-                    "votanti",
-                    "schede_bianche",
-                    "voti_lista",
-                    "voti_candidato",
-                ):
-                    val = normalize_number(val)
                 rec[name] = val
         if "cognome" in rec and "nome" in rec:
             rec["candidato"] = f"{rec.pop('cognome', '')} {rec.pop('nome', '')}".strip()
@@ -439,24 +448,6 @@ COL_MAP: list[tuple[re.Pattern, str]] = [
 ]
 
 
-def normalize_columns(header: list[str]) -> tuple[list[str], list[int]]:
-    """Mappa le colonne raw ai nomi standard.
-    Restituisce (nomi_normalizzati, indici_validi)."""
-    norm = []
-    indices = []
-    for i, col in enumerate(header):
-        col = col.strip().strip('"')
-        mapped = None
-        for pattern, name in COL_MAP:
-            if pattern.match(col):
-                mapped = name
-                break
-        if mapped:
-            norm.append(mapped)
-            indices.append(i)
-    return norm, indices
-
-
 def _select_vote_pool(
     votes_entries: list[tuple[str, list[dict]]],
 ) -> list[tuple[str, list[dict]]]:
@@ -547,10 +538,12 @@ def main():
         sys.exit(1)
 
     all_records: list[dict] = []
+    input_entries: list[dict] = []
     for url, election_date, is_zip in sources:
         print(f"  {election_date} → download...", file=sys.stderr)
         records = process_url(url, election_date, is_zip)
         print(f"    {len(records)} righe", file=sys.stderr)
+        input_entries.append({"url": url, "rows": len(records)})
         all_records.extend(records)
 
     if not all_records:
@@ -573,6 +566,31 @@ def main():
         writer.writeheader()
         writer.writerows(all_records)
 
+    write_script_manifest(
+        inputs=input_entries,
+        output_rows=len(all_records),
+        transformations=[
+            {
+                "op": "select_entries",
+                "detail": "ZIP Eligendo: un solo livello di voto per tornata "
+                "(comune-level preferito, fallback sezione-level)",
+            },
+            {
+                "op": "aggregate_to_comune",
+                "detail": "voti per sezione aggregati a comune dove la fonte e' per sezione",
+            },
+            {
+                "op": "normalize_columns",
+                "detail": "COL_MAP regex -> schema canonico 12 colonne",
+            },
+            {
+                "op": "drop_columns",
+                "columns": IGNORED_RAW_COLUMNS,
+                "reason": "fuori schema clean corrente (dettagli genere/sezione/schede non nel contratto)",
+            },
+        ],
+        source_files=["preprocess.py"],
+    )
     print(f"✅ Fatto: anno={year} totale={len(all_records)} righe → {output}", file=sys.stderr)
 
 
