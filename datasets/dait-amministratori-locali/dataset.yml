@@ -106,6 +106,7 @@ clean:
 #   2) mart_profilo_demografico — distribuzione sesso x classe di eta per carica (solo comuni)
 #   3) mart_territorio — composizione per regione x carica (solo comuni)
 #   4) mart_profilo_livello — confronto profilo tra comuni/province/regioni
+#   5) mart_comuni — conteggi, donne ed età per comune (snapshot)
 mart:
   tables:
     - name: "mart_profilo_carica"
@@ -116,6 +117,8 @@ mart:
       sql: "sql/mart_territorio.sql"
     - name: "mart_profilo_livello"
       sql: "sql/mart_profilo_livello.sql"
+    - name: "mart_comuni"
+      sql: "sql/mart_comuni.sql"
   required_tables:
     - "mart_profilo_carica"
     - "mart_territorio"
@@ -149,6 +152,11 @@ mart:
           - livello_ente
           - descrizione_carica
         min_rows: 10
+      mart_comuni:
+        required_columns: [anno, codice_dait_completo, comune, n_amministratori, n_cariche, quota_femmine_pct, eta_media]
+        primary_key: [anno, codice_dait_completo]
+        not_null: [anno, codice_dait_completo, comune]
+        min_rows: 5000
 
 validation:
   fail_on_error: true
