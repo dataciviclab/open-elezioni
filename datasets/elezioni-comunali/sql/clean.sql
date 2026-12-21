@@ -39,5 +39,8 @@ SELECT
     sut.codice_istat IS NOT NULL AS match_sut
 FROM base
 LEFT JOIN sut ON UPPER(TRIM(base.comune)) = sut.comune_norm
+),
+dedup AS (
+    SELECT DISTINCT * FROM final
 )
-SELECT *, ROW_NUMBER() OVER (PARTITION BY data_elezione, regione, provincia, comune, turno, candidato, lista) AS occorrenza FROM final;
+SELECT *, ROW_NUMBER() OVER (PARTITION BY data_elezione, regione, provincia, comune, turno, candidato, lista) AS occorrenza FROM dedup;

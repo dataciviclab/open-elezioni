@@ -27,6 +27,7 @@ WITH base AS (
         CAST(normalize_italian_integer(schede_bianche) AS BIGINT) AS schede_bianche,
         CAST(normalize_italian_integer(schede_contestate) AS BIGINT) AS schede_contestate,
         normalize_string(num_quesito) AS quesito_codice,
+        normalize_string(descrizione_quesito) AS descrizione_quesito,
         CASE
             WHEN UPPER(TRIM(COALESCE(num_quesito::VARCHAR, ''))) = 'A' THEN 10
             WHEN UPPER(TRIM(COALESCE(num_quesito::VARCHAR, ''))) = 'D' THEN 11
@@ -48,5 +49,8 @@ SELECT
     sut.codice_istat IS NOT NULL AS match_sut
 FROM base
 LEFT JOIN sut ON UPPER(TRIM(base.comune)) = sut.comune_norm
+),
+dedup AS (
+    SELECT DISTINCT * FROM final
 )
-SELECT *, ROW_NUMBER() OVER (PARTITION BY data_elezione, regione, provincia, comune, num_quesito) AS occorrenza FROM final;
+SELECT *, ROW_NUMBER() OVER (PARTITION BY data_elezione, regione, provincia, comune, num_quesito) AS occorrenza FROM dedup;

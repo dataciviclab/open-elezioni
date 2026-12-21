@@ -446,12 +446,12 @@ def test_clean_referendum_mappa_quesiti_1995_e_regioni(tmp_path: Path) -> None:
     con.execute(
         """
         CREATE TABLE raw_input AS SELECT * FROM (VALUES
-        ('1995-06-11','Abruzzi','L''Aquila',NULL,'100','50','60','30','40','20',NULL,'1',NULL,'A'),
-        ('1995-06-11','Abruzzi','L''Aquila',NULL,'100','50','60','30','40','20',NULL,'1',NULL,'D'),
-        ('1995-06-11','Abruzzi','L''Aquila',NULL,'100','50','60','30','40','20',NULL,'1',NULL,'1')
+        ('1995-06-11','Abruzzi','L''Aquila',NULL,'100','50','60','30','40','20',NULL,'1',NULL,'A','Quesito A'),
+        ('1995-06-11','Abruzzi','L''Aquila',NULL,'100','50','60','30','40','20',NULL,'1',NULL,'D','Quesito D'),
+        ('1995-06-11','Abruzzi','L''Aquila',NULL,'100','50','60','30','40','20',NULL,'1',NULL,'1','Quesito 1')
         ) AS t(data_elezione, regione, provincia, comune, elettori_uomini, elettori,
                votanti_uomini, votanti, voti_si, voti_no, schede_nulle,
-               schede_bianche, schede_contestate, num_quesito)
+               schede_bianche, schede_contestate, num_quesito, descrizione_quesito)
         """
     )
     sql = REFERENDUM.joinpath("clean.sql").read_text().replace(
@@ -461,6 +461,7 @@ def test_clean_referendum_mappa_quesiti_1995_e_regioni(tmp_path: Path) -> None:
     by_code = {row["quesito_codice"]: row for _, row in rows.iterrows()}
     assert set(by_code) == {"A", "D", "1"}
     assert by_code["A"]["num_quesito"] == 10
+    assert by_code["A"]["descrizione_quesito"] == "Quesito A"
     assert by_code["D"]["num_quesito"] == 11
     assert by_code["1"]["num_quesito"] == 1
     assert set(rows["anno"]) == {1995}
@@ -499,14 +500,14 @@ def test_mart_serie_quesito_referendum_distingue_date() -> None:
     rows = run_mart(
         REFERENDUM / "mart_serie_quesito.sql",
         columns=[
-            "data_elezione", "anno", "num_quesito", "regione", "provincia", "comune",
+            "data_elezione", "anno", "num_quesito", "descrizione_quesito", "regione", "provincia", "comune",
             "elettori", "votanti", "voti_si", "voti_no",
         ],
         values=(
-            "(DATE '2016-04-17',2016,1,'LAZIO','ROMA','ROMA',1000,600,300,250),"
-            "(DATE '2016-04-17',2016,1,'LAZIO','VITERBO','VITERBO',500,300,150,120),"
-            "(DATE '2016-12-04',2016,1,'LAZIO','ROMA','ROMA',1000,700,400,250),"
-            "(DATE '2016-12-04',2016,NULL,'LAZIO','ROMA','ROMA',1000,700,400,250)"
+            "(DATE '2016-04-17',2016,1,'Trivelle','LAZIO','ROMA','ROMA',1000,600,300,250),"
+            "(DATE '2016-04-17',2016,1,'Trivelle','LAZIO','VITERBO','VITERBO',500,300,150,120),"
+            "(DATE '2016-12-04',2016,1,'Riforma','LAZIO','ROMA','ROMA',1000,700,400,250),"
+            "(DATE '2016-12-04',2016,NULL,'Senza numero','LAZIO','ROMA','ROMA',1000,700,400,250)"
         ),
     )
     assert len(rows) == 2

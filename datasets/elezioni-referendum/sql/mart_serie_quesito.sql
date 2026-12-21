@@ -10,6 +10,7 @@ WITH per_unita AS (
         data_elezione,
         anno,
         num_quesito,
+        descrizione_quesito,
         regione,
         provincia,
         comune,
@@ -19,12 +20,13 @@ WITH per_unita AS (
         SUM(voti_no) AS voti_no_unita
     FROM clean_input
     WHERE num_quesito IS NOT NULL
-    GROUP BY 1, 2, 3, 4, 5, 6
+    GROUP BY 1, 2, 3, 4, 5, 6, 7
 )
 SELECT
     MAX(anno) AS anno,
     data_elezione,
     num_quesito,
+    MAX(descrizione_quesito) AS descrizione_quesito,
     SUM(elettori_unita) AS elettori,
     SUM(votanti_unita) AS votanti,
     SUM(voti_si_unita) AS voti_si,
