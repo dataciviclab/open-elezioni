@@ -80,12 +80,14 @@
 - Dataset creato da zero su branch feat/dait-amm-storico
 - preprocess.py: URL map 40 anni, smart_decode, unificazione due ere, streaming write
 - Serie completa 1986–2025: 6.075.430 righe, 0 gap, readiness 8/8
-- 2 mart longitudinali: genere_anno (80 righe), profilo_anno (697 righe)
+- 3 mart: genere_anno (80 righe), profilo_anno (697 righe), comuni (318.612 righe)
 
 ## Allineamento standard
 
 - Clean: 6075430 righe, 37 colonne; chiave `[anno_snapshot, codice_dait_completo, cognome, nome, data_nascita, livello_carica, descrizione_carica, incarico, data_elezione, data_inizio_carica, data_cessazione, lista_appartenenza, occorrenza]` unica; `not_null`: `[anno_snapshot, descrizione_carica, occorrenza]`; `min_rows`: 4000000.
 - `mart_genere_anno`: 80 righe, 4 colonne; chiave `[anno_snapshot, sesso]`; `not_null`: `[anno_snapshot, sesso]`; null: nessuno.
 - `mart_profilo_anno`: 697 righe, 6 colonne; chiave `[anno_snapshot, descrizione_carica]`; `not_null`: `[anno_snapshot, descrizione_carica]`; null: `eta_media` 165.
+- `mart_comuni`: 318.612 righe, 12 colonne; chiave `[anno_snapshot, codice_dait_completo]`; `not_null`: `[anno_snapshot, codice_dait_completo, comune]`; null: `eta_media` 3925, `popolazione_censita` 727; `codice_istat_comune` sempre valorizzato (6 cifre).
+- `mart_comuni` copre 1986-2025 (6.563-8.099 comuni per anno) con `codice_istat_comune` zero-padded, joinabile con `comuni_master`. Esclusa la carica non comunale `Commissario Regionale` (50 righe).
 - Null nel clean: `data_fine_incarico` 6074726, `sesso` 5926, `data_cessazione` 1222564, `consiglieri_spettanti` 9636, `consiglieri_eletti` 5694805, `funzione` 6075266, `sede_nascita` 7788, `incarico` 6048803, `data_inizio_funzione` 6075264, `data_fine_funzione` 6075403, `professione` 435298, `popolazione_censita` 9636, `assessori_assegnati` 9643, `data_nascita` 5993, `lista_appartenenza` 297827, `titolo_studio` 309218, `data_inizio_incarico` 6048803, `data_ballottaggio` 5888675, `livello_carica` 134.
 - Componenti nullable della chiave: clean: `data_nascita` 5993, `livello_carica` 134, `incarico` 6048803, `data_cessazione` 1222564, `lista_appartenenza` 297827. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.
