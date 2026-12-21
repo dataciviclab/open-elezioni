@@ -89,7 +89,7 @@ mart:
     table_rules:
       mart_voti_elezioni_politiche:
         required_columns: [data_elezione, anno, camera_senato, circoscrizione, provincia, comune, lista, descr_lista, tot_voti_lista, elettori_totali, votanti_totali, schede_biache, affluenza_pct, pct_lista_comune, codice_istat, codice_belfiore, codice_elettorale, match_sut]
-        primary_key: [data_elezione, camera_senato, circoscrizione, provincia, comune, lista, descr_lista, codice_istat]
+        primary_key: [data_elezione, camera_senato, circoscrizione, provincia, comune, lista, descr_lista]
         not_null:
           - data_elezione
           - camera_senato

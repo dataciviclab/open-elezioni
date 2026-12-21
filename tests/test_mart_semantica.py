@@ -26,6 +26,8 @@ REFERENDUM = REPO_ROOT / "datasets" / "elezioni-referendum" / "sql"
 PROVINCIALI = REPO_ROOT / "datasets" / "provinciali" / "sql"
 EUROPEE = REPO_ROOT / "datasets" / "elezioni-europee" / "sql"
 REGIONALI = REPO_ROOT / "datasets" / "elezioni-regionali" / "sql"
+LOCALI = REPO_ROOT / "datasets" / "dait-amministratori-locali" / "sql"
+STORICO = REPO_ROOT / "datasets" / "dait-amministratori-storico" / "sql"
 
 
 def run_mart(sql_path: Path, columns: list[str], values: str) -> list[dict[str, Any]]:
@@ -109,11 +111,12 @@ def test_mart_comunali_voti_candidato_non_moltiplicati() -> None:
             "seggi_lista",
             "elettori",
             "votanti",
+            "codice_istat",
         ],
         values=(
-            "(DATE '2005-11-27','SICILIA','MESSINA','MESSINA',1,'RAGNO LUIGI','LISTA CIVICA',500,10,0,1000,800),"
-            "(DATE '2005-11-27','SICILIA','MESSINA','MESSINA',1,'RAGNO LUIGI','LISTA CIVICA',500,20,0,1000,800),"
-            "(DATE '2005-11-27','SICILIA','MESSINA','MESSINA',1,'RAGNO LUIGI','LISTA CIVICA',500,30,0,1000,800)"
+            "(DATE '2005-11-27','SICILIA','MESSINA','MESSINA',1,'RAGNO LUIGI','LISTA CIVICA',500,10,0,1000,800,'083048'),"
+            "(DATE '2005-11-27','SICILIA','MESSINA','MESSINA',1,'RAGNO LUIGI','LISTA CIVICA',500,20,0,1000,800,'083048'),"
+            "(DATE '2005-11-27','SICILIA','MESSINA','MESSINA',1,'RAGNO LUIGI','LISTA CIVICA',500,30,0,1000,800,'083048')"
         ),
     )
 
@@ -126,6 +129,8 @@ def test_mart_comunali_voti_candidato_non_moltiplicati() -> None:
     assert row["elettori"] == 1000
     # L'ambiguità deve essere visibile al consumatore: 3 righe lista omonime.
     assert row["liste_omonime"] == 3
+    # La chiave territoriale resta esposta come attributo del comune.
+    assert row["codice_istat"] == "083048"
 
 
 # ── Partecipazione: elettori mai sommati per riga lista ───────────────────
@@ -253,3 +258,143 @@ def test_mart_espone_chiavi_territoriali(sql_path: Path, columns: list[str], val
     row = rows[0]
     assert row["codice_istat"] is not None
     assert row["match_sut"] is True
+
+
+# ── Nuovi mart comunali (standard mart v2) ──────────────────────────────────
+
+
+@pytest.mark.contract
+@pytest.mark.parametrize(
+    ("sql_path", "has_circoscrizione"),
+    [
+        (REGIONALI / "mart_serie_comune.sql", False),
+        (EUROPEE / "mart_serie_comune.sql", True),
+    ],
+    ids=["regionali", "europee"],
+)
+def test_mart_serie_comune_partecipazione(sql_path: Path, has_circoscrizione: bool) -> None:
+    """Serie comunale: MAX per comune, etichette stabili, NULL legittimi.
+
+    `elettori`/`votanti` sono ripetuti su ogni riga lista: senza MAX il totale
+    del comune viene moltiplicato. Le etichette arrivano in casing misto dalla
+    fonte e vengono normalizzate in maiuscolo. `votanti` può essere NULL
+    (Potenza 2024): `affluenza_pct` resta NULL, non zero.
+    """
+    columns = [
+        "data_elezione",
+        "regione",
+        "provincia",
+        "comune",
+        "elettori",
+        "votanti",
+        "codice_istat",
+    ]
+    if has_circoscrizione:
+        columns.append("circoscrizione")
+
+    def row(comune: str, elettori: str, votanti: str, codice: str, circ: str = "") -> str:
+        base = (
+            f"(DATE '2024-04-21','Piemonte','Torino','{comune}',"
+            f"{elettori},{votanti},'{codice}'"
+        )
+        return base + (f",'{circ}')" if has_circoscrizione else ")")
+
+    rows = run_mart(
+        sql_path,
+        columns=columns,
+        values=(
+            ",".join(
+                [
+                    row("Torino", "1000", "800", "001272", "NORD-OVEST"),
+                    row("Torino", "1000", "800", "001272", "NORD-OVEST"),
+                    row("Candiolo", "500", "400", "001050", "NORD-OVEST"),
+                    row("Potenza", "100", "NULL", "076063", "SUD"),
+                ]
+            )
+        ),
+    )
+
+    by_comune = {row["comune"]: row for row in rows}
+    assert set(by_comune) == {"TORINO", "CANDIOLO", "POTENZA"}
+    assert by_comune["TORINO"]["elettori"] == 1000
+    assert by_comune["TORINO"]["votanti"] == 800
+    assert by_comune["TORINO"]["affluenza_pct"] == pytest.approx(80.0)
+    assert by_comune["TORINO"]["regione"] == "PIEMONTE"
+    assert by_comune["TORINO"]["codice_istat"] == "001272"
+    assert by_comune["CANDIOLO"]["elettori"] == 500
+    assert by_comune["POTENZA"]["votanti"] is None
+    assert by_comune["POTENZA"]["affluenza_pct"] is None
+    if has_circoscrizione:
+        assert by_comune["TORINO"]["circoscrizione"] == "NORD-OVEST"
+
+
+@pytest.mark.contract
+def test_mart_serie_comune_dait_locali() -> None:
+    """Snapshot locali: solo comuni, età al 31/12 e codice ISTAT nullable."""
+    rows = run_mart(
+        LOCALI / "mart_serie_comune.sql",
+        columns=[
+            "anno",
+            "livello_ente",
+            "codice_dait_completo",
+            "codice_istat",
+            "denominazione_ente",
+            "sigla_provincia",
+            "codice_regione",
+            "popolazione_censita",
+            "descrizione_carica",
+            "lista_appartenenza",
+            "sesso",
+            "data_nascita",
+        ],
+        values=(
+            "(2026,'comune','01001001','001272','TORINO','TO','01',850000,'Consigliere','LISTA','F',DATE '1980-07-01'),"
+            "(2026,'comune','01001001','001272','TORINO','TO','01',850000,'Consigliere','LISTA','M',DATE '1990-01-01'),"
+            "(2026,'provincia','01000000',NULL,'TORINO','TO','01',NULL,'Consigliere','LISTA','M',DATE '1970-01-01')"
+        ),
+    )
+
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["comune"] == "TORINO"
+    assert row["n_amministratori"] == 2
+    assert row["n_cariche"] == 1
+    assert row["n_liste"] == 1
+    assert row["quota_femmine_pct"] == pytest.approx(50.0)
+    # 1980-07-01 → 46 anni al 31/12/2026; 1990-01-01 → 36; media 41.0
+    # (al 01/06/2026 sarebbe 40.5: la data di riferimento non è fissa).
+    assert row["eta_media"] == pytest.approx(41.0)
+    assert row["codice_istat"] == "001272"
+
+
+@pytest.mark.contract
+def test_mart_serie_comune_dait_storico() -> None:
+    """Storico: codice ISTAT zero-padded ed esclusa la carica non comunale."""
+    rows = run_mart(
+        STORICO / "mart_serie_comune.sql",
+        columns=[
+            "anno_snapshot",
+            "codice_dait_completo",
+            "istat_codice_comune",
+            "descrizione_comune",
+            "sigla_provincia",
+            "descrizione_regione",
+            "popolazione_censita",
+            "descrizione_carica",
+            "lista_appartenenza",
+            "sesso",
+            "data_nascita",
+        ],
+        values=(
+            "(2025,'01001001','1272','TORINO','TO','PIEMONTE',850000,'Consigliere','LISTA','F',DATE '1980-07-01'),"
+            "(2025,'01001001','1272','TORINO','TO','PIEMONTE',850000,'Consigliere','LISTA','M',DATE '1990-01-01'),"
+            "(2025,'01001001','1272','TORINO','TO','PIEMONTE',850000,'Commissario Regionale','LISTA','M',DATE '1970-01-01')"
+        ),
+    )
+
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["codice_istat"] == "001272"
+    assert row["comune"] == "TORINO"
+    assert row["n_amministratori"] == 2
+    assert row["eta_media"] == pytest.approx(40.0)

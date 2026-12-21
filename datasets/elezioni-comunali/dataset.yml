@@ -73,7 +73,7 @@ mart:
     table_rules:
       mart_voti_lista_comune:
         required_columns: [data_elezione, regione, provincia, comune, turno, candidato, lista, voti_candidato, voti_lista, seggi_lista, elettori, votanti, liste_omonime, codice_istat]
-        primary_key: [data_elezione, regione, provincia, comune, turno, candidato, lista, codice_istat]
+        primary_key: [data_elezione, regione, provincia, comune, turno, candidato, lista]
         not_null:
           - data_elezione
         min_rows: 100

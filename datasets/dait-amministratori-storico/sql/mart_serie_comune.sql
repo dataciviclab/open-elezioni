@@ -1,12 +1,14 @@
 -- Mart: amministratori locali per comune e anno (serie storica 1986-2025)
 --
--- Un comune = codice_dait_completo (9 cifre); `codice_istat_comune` è il codice
--- ISTAT fornito dal DAIT, zero-padded a 6 cifre e joinabile con comuni_master.
+-- Grano: anno_snapshot × codice_dait_completo (un comune = 9 cifre).
+-- `codice_istat` è il codice ISTAT fornito dal DAIT, zero-padded a 6 cifre e
+-- joinabile con i comuni master (sempre valorizzato).
 -- Esclusa l'unica carica non comunale ("Commissario Regionale", 50 righe).
+-- `eta_media` è calcolata al 31/12 dell'anno di snapshot.
 SELECT
     anno_snapshot,
     codice_dait_completo,
-    MAX(LPAD(istat_codice_comune, 6, '0')) AS codice_istat_comune,
+    MAX(LPAD(istat_codice_comune, 6, '0')) AS codice_istat,
     MAX(descrizione_comune) AS comune,
     MAX(sigla_provincia) AS sigla_provincia,
     MAX(descrizione_regione) AS regione,
