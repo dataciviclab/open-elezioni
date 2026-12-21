@@ -38,7 +38,7 @@ def run_mart(sql_path: Path, columns: list[str], values: str) -> list[dict[str, 
             f"CREATE TABLE clean_input AS SELECT * FROM (VALUES {values}) "
             f"AS t({', '.join(columns)})"
         )
-        rel = con.execute(sql_path.read_text())
+        rel = con.execute(sql_path.read_text(encoding="utf-8"))
         names = [desc[0] for desc in rel.description]
         return [dict(zip(names, row)) for row in rel.fetchall()]
     finally:
@@ -455,7 +455,7 @@ def test_clean_referendum_mappa_quesiti_1995_e_regioni(tmp_path: Path) -> None:
                schede_bianche, schede_contestate, num_quesito, descrizione_quesito)
         """
     )
-    sql = REFERENDUM.joinpath("clean.sql").read_text().replace(
+    sql = REFERENDUM.joinpath("clean.sql").read_text(encoding="utf-8").replace(
         "{support.sut_comuni.mart}", str(support)
     )
     rows = con.execute(sql).fetchdf()
@@ -737,7 +737,7 @@ def test_mart_voti_per_lista_politiche_omonimi() -> None:
             ) AS t(anno, camera_senato, circoscrizione, comune, lista, descr_lista, tot_voti_lista)
             """
         )
-        rel = con.execute((POLITICHE / "mart_voti_per_lista.sql").read_text())
+        rel = con.execute((POLITICHE / "mart_voti_per_lista.sql").read_text(encoding="utf-8"))
         names = [desc[0] for desc in rel.description]
         rows = [dict(zip(names, row)) for row in rel.fetchall()]
     finally:
