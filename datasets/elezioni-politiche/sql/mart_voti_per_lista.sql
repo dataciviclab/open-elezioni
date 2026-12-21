@@ -1,6 +1,8 @@
 -- Mart: voti per lista alle elezioni politiche (pre-aggregato)
 -- Ogni riga: lista × anno × camera_senato
 -- Fonte: mart_voti_elezioni_politiche (aggregato per comune)
+-- `comuni` usa la chiave circoscrizione|comune: gli omonimi in circoscrizioni
+-- diverse sono comuni distinti.
 
 SELECT
     anno,
@@ -8,7 +10,7 @@ SELECT
     lista,
     descr_lista,
     SUM(tot_voti_lista) AS tot_voti_lista,
-    COUNT(DISTINCT comune) AS comuni,
+    COUNT(DISTINCT COALESCE(circoscrizione, '') || '|' || comune) AS comuni,
     ROUND(CAST(SUM(tot_voti_lista) AS DOUBLE)
         / NULLIF(SUM(SUM(tot_voti_lista)) OVER (PARTITION BY anno, camera_senato), 0)
         * 100, 2) AS pct_lista

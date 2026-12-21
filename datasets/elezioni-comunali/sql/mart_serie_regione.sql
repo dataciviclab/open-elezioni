@@ -3,12 +3,14 @@
 -- Grano: anno × regione × turno. Dedup per
 -- singola elezione e comune (MAX elettori/votanti) prima di sommare.
 -- Un anno può aggregare tornate diverse; `turno` permette di filtrare il
--- primo turno.
+-- primo turno. `turno` NULL (tornate storiche 1964-1992 e date suppletive)
+-- → turno 1: unico turno disponibile nella fonte, così la serie non perde
+-- quegli anni.
 WITH per_comune AS (
     SELECT
         data_elezione,
         anno,
-        turno,
+        COALESCE(turno, 1) AS turno,
         regione,
         comune,
         MAX(elettori) AS elettori_comune,
@@ -17,7 +19,6 @@ WITH per_comune AS (
     WHERE elettori > 0
       AND comune IS NOT NULL
       AND regione IS NOT NULL
-      AND turno IS NOT NULL
     GROUP BY 1, 2, 3, 4, 5
 )
 SELECT

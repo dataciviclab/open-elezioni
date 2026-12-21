@@ -155,20 +155,21 @@ def test_mart_partecipazione_elettori_per_comune(sql_path: Path, dim: str) -> No
     """
     rows = run_mart(
         sql_path,
-        columns=["data_elezione", dim, "comune", "elettori", "votanti"],
+        columns=["data_elezione", "circoscrizione", "regione", "comune", "elettori", "votanti"],
         values=(
             # comune A su 3 liste
-            "(DATE '2024-06-09','NORD-OVEST','COMUNE_A',1000,800),"
-            "(DATE '2024-06-09','NORD-OVEST','COMUNE_A',1000,800),"
-            "(DATE '2024-06-09','NORD-OVEST','COMUNE_A',1000,800),"
+            "(DATE '2024-06-09','NORD-OVEST','PIEMONTE','COMUNE_A',1000,800),"
+            "(DATE '2024-06-09','NORD-OVEST','PIEMONTE','COMUNE_A',1000,800),"
+            "(DATE '2024-06-09','NORD-OVEST','PIEMONTE','COMUNE_A',1000,800),"
             # comune B su 1 lista
-            "(DATE '2024-06-09','NORD-OVEST','COMUNE_B',500,400)"
+            "(DATE '2024-06-09','NORD-OVEST','PIEMONTE','COMUNE_B',500,400)"
         ),
     )
 
     assert len(rows) == 1
     row = rows[0]
-    assert row[dim] == "NORD-OVEST"
+    expected = "NORD-OVEST" if dim == "circoscrizione" else "PIEMONTE"
+    assert row[dim] == expected
     assert row["elettori"] == 1500, (
         f"elettori {row['elettori']}: sommati per riga lista invece che per comune (1500)"
     )
@@ -608,3 +609,160 @@ def test_mart_serie_camera_senato_dedup_per_comune() -> None:
     assert row["elettori"] == 1500
     assert row["votanti"] == 1200
     assert row["affluenza_pct"] == pytest.approx(80.0)
+
+
+# ── Regressioni review PR #20: turno NULL e comuni omonimi ────────────────
+
+
+@pytest.mark.regression
+def test_mart_serie_italia_comunali_turno_null_e_omonimi() -> None:
+    """Comunali: turno NULL non sparisce (→1) e omonimi in regioni diverse contano."""
+    rows = run_mart(
+        COMUNALI / "mart_serie_italia.sql",
+        columns=["data_elezione", "anno", "turno", "regione", "provincia", "comune", "elettori", "votanti"],
+        values=(
+            # tornata storica: in clean turno è NULL
+            "(DATE '1964-11-22',1964,NULL,'LOMBARDIA','MILANO','PEGLIO',100,80),"
+            # data suppletiva 2024 senza turno (torna nel turno 1)
+            "(DATE '2024-07-28',2024,NULL,'LOMBARDIA','LODI','CORTE PALASIO',400,200),"
+            # omonimo PEGLIO in due regioni diverse
+            "(DATE '2024-06-09',2024,1,'LOMBARDIA','MILANO','PEGLIO',200,150),"
+            "(DATE '2024-06-09',2024,1,'MARCHE','PESARO E URBINO','PEGLIO',300,250)"
+        ),
+    )
+    by_key = {(row["anno"], row["turno"]): row for row in rows}
+    assert set(by_key) == {(1964, 1), (2024, 1)}
+    assert by_key[(1964, 1)]["elettori"] == 100
+    assert by_key[(1964, 1)]["comuni"] == 1
+    assert by_key[(2024, 1)]["elettori"] == 900
+    assert by_key[(2024, 1)]["comuni"] == 3
+
+
+@pytest.mark.regression
+def test_mart_serie_regione_comunali_turno_null() -> None:
+    """Comunali: anche la serie regionale include le tornate con turno NULL."""
+    rows = run_mart(
+        COMUNALI / "mart_serie_regione.sql",
+        columns=["data_elezione", "anno", "turno", "regione", "provincia", "comune", "elettori", "votanti"],
+        values=(
+            "(DATE '1964-11-22',1964,NULL,'LOMBARDIA','MILANO','PEGLIO',100,80),"
+            "(DATE '2024-06-09',2024,1,'LOMBARDIA','MILANO','PEGLIO',200,150),"
+            "(DATE '2024-07-28',2024,NULL,'LOMBARDIA','LODI','CORTE PALASIO',400,200)"
+        ),
+    )
+    by_key = {(row["anno"], row["regione"], row["turno"]): row for row in rows}
+    assert set(by_key) == {(1964, "LOMBARDIA", 1), (2024, "LOMBARDIA", 1)}
+    assert by_key[(1964, "LOMBARDIA", 1)]["elettori"] == 100
+    assert by_key[(2024, "LOMBARDIA", 1)]["elettori"] == 600
+    assert by_key[(2024, "LOMBARDIA", 1)]["comuni"] == 2
+
+
+@pytest.mark.regression
+@pytest.mark.parametrize(
+    "sql_path",
+    [EUROPEE / "mart_serie_italia.sql", EUROPEE / "mart_partecipazione.sql"],
+    ids=["serie_italia", "partecipazione"],
+)
+def test_mart_europee_omonimi_stessa_circoscrizione(sql_path: Path) -> None:
+    """Europee: SAN TEODORO in Sicilia e Sardegna (ITA. INSULARE) non si fondono.
+
+    Con GROUP BY (anno, circoscrizione, comune) il MAX perdeva uno dei due
+    comuni (elettori/votanti sottostimati e comuni 743 invece di 744).
+    """
+    rows = run_mart(
+        sql_path,
+        columns=["data_elezione", "anno", "circoscrizione", "regione", "comune", "elettori", "votanti"],
+        values=(
+            "(DATE '2024-06-09',2024,'V : ITALIA INSULARE','SICILIA','SAN TEODORO',1000,600),"
+            "(DATE '2024-06-09',2024,'V : ITALIA INSULARE','SICILIA','SAN TEODORO',1000,600),"
+            "(DATE '2024-06-09',2024,'V : ITALIA INSULARE','SARDEGNA','SAN TEODORO',2000,1200)"
+        ),
+    )
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["elettori"] == 3000
+    assert row["votanti"] == 1800
+    assert row["affluenza_pct"] == pytest.approx(60.0)
+    assert row["comuni"] == 2
+
+
+@pytest.mark.regression
+def test_mart_serie_italia_regionali_omonimi() -> None:
+    """Regionali: due comuni omonimi in regioni diverse contano entrambi."""
+    rows = run_mart(
+        REGIONALI / "mart_serie_italia.sql",
+        columns=["anno", "regione", "comune", "elettori", "votanti"],
+        values=(
+            "(2024,'LOMBARDIA','PEGLIO',1000,600),"
+            "(2024,'LOMBARDIA','PEGLIO',1000,600),"
+            "(2024,'MARCHE','PEGLIO',2000,1200)"
+        ),
+    )
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["elettori"] == 3000
+    assert row["votanti"] == 1800
+    assert row["comuni"] == 2
+    assert row["regioni"] == 2
+
+
+@pytest.mark.regression
+def test_mart_serie_camera_senato_omonimi_circoscrizioni() -> None:
+    """Politiche: lo stesso nome comune in due circoscrizioni conta due volte."""
+    rows = run_mart(
+        POLITICHE / "mart_serie_camera_senato.sql",
+        columns=["data_elezione", "anno", "camera_senato", "circoscrizione", "comune", "elettori_totali", "votanti_totali"],
+        values=(
+            "(DATE '1948-04-18',1948,'C','CIRCO_A','PEGLIO',1000,800),"
+            "(DATE '1948-04-18',1948,'C','CIRCO_B','PEGLIO',500,400)"
+        ),
+    )
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["elettori"] == 1500
+    assert row["comuni"] == 2
+    assert row["circoscrizioni"] == 2
+
+
+@pytest.mark.regression
+def test_mart_voti_per_lista_politiche_omonimi() -> None:
+    """Politiche: `comuni` per lista conta gli omonimi in circoscrizioni diverse."""
+    con = duckdb.connect()
+    try:
+        con.execute(
+            """
+            CREATE TABLE mart_voti_elezioni_politiche AS SELECT * FROM (VALUES
+            (1948,'C','CIRCO_A','PEGLIO','LISTA A','LISTA A',100),
+            (1948,'C','CIRCO_B','PEGLIO','LISTA A','LISTA A',50)
+            ) AS t(anno, camera_senato, circoscrizione, comune, lista, descr_lista, tot_voti_lista)
+            """
+        )
+        rel = con.execute((POLITICHE / "mart_voti_per_lista.sql").read_text())
+        names = [desc[0] for desc in rel.description]
+        rows = [dict(zip(names, row)) for row in rel.fetchall()]
+    finally:
+        con.close()
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["comuni"] == 2
+    assert row["tot_voti_lista"] == 150
+    assert row["pct_lista"] == pytest.approx(100.0)
+
+
+@pytest.mark.regression
+def test_mart_serie_italia_provinciali_omonimi_e_province() -> None:
+    """Provinciali: comuni e province si contano con la regione nella chiave."""
+    rows = run_mart(
+        PROVINCIALI / "mart_serie_italia.sql",
+        columns=["data_elezione", "anno", "turno", "regione", "provincia", "collegio", "comune", "elettori", "votanti"],
+        values=(
+            "(DATE '2004-06-12',2004,1,'PIEMONTE','TORINO','C1','PEGLIO',100,80),"
+            "(DATE '2004-06-12',2004,1,'MARCHE','TORINO','C2','PEGLIO',200,150)"
+        ),
+    )
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["elettori"] == 300
+    assert row["votanti"] == 230
+    assert row["comuni"] == 2
+    assert row["province"] == 2

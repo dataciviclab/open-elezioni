@@ -151,6 +151,6 @@ Fonte SO: `eligendo` (radar-only)
 - Clean: 1009965 righe, 17 colonne (`anno` e etichette geografiche canoniche/maiuscole); chiave `[data_elezione, regione, circoscrizione, provincia, comune, candidato, lista]` unica; `not_null`: `[data_elezione]`; `min_rows`: 100.
 - `mart_partecipazione`: 173 righe, 6 colonne; chiave `[anno, regione]`; `not_null`: `[anno, regione, elettori, votanti]`; null: nessuno.
 - `mart_voti_per_lista`: 918 righe, 4 colonne; chiave `[anno, lista]`; `not_null`: `[anno, lista, tot_voti_lista]`; null: nessuno.
-- `mart_serie_italia`: 22 righe, 6 colonne; chiave `[anno]`; `not_null`: `[anno, elettori, votanti]`; null: nessuno. Serie nazionale (somma dei comuni deduplicati con MAX; `region`/`comuni` di supporto).
+- `mart_serie_italia`: 22 righe, 6 colonne; chiave `[anno]`; `not_null`: `[anno, elettori, votanti]`; null: nessuno. Serie nazionale (somma dei comuni deduplicati con MAX; `regioni`/`comuni` di supporto): `comuni` = COUNT(DISTINCT regione|comune), omonimi in regioni diverse distinti; coincide con la somma di `mart_partecipazione` (es. 1970: 6.683 comuni).
 - Null nel clean: `voti_lista` 1139, `codice_elettorale` 36833, `provincia` 42277, `lista` 1948, `voti_candidato` 345482, `schede_bianche` 353, `candidato` 344901, `codice_istat` 36833, `codice_belfiore` 36833, `circoscrizione` 829076.
 - Componenti nullable della chiave: clean: `circoscrizione` 829076, `provincia` 42277, `candidato` 344901, `lista` 1948. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.
