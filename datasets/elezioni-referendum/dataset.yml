@@ -77,7 +77,7 @@ mart:
     table_rules:
       mart_voti_quesito_comune:
         required_columns: [data_elezione, anno, regione, provincia, comune, num_quesito, elettori, votanti, codice_istat, codice_belfiore, codice_elettorale, match_sut, voti_si, voti_no, schede_nulle, schede_bianche, schede_contestate, affluenza_pct, pct_si, pct_no, esito]
-        primary_key: [data_elezione, regione, provincia, comune, num_quesito, codice_istat]
+        primary_key: [data_elezione, regione, provincia, comune, num_quesito]
         not_null:
           - data_elezione
           - regione

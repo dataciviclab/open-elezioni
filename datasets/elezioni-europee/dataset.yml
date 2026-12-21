@@ -71,8 +71,8 @@ mart:
     - name: "mart_voti_per_lista"
       sql: "sql/mart_voti_per_lista.sql"
       years: [1979, 1984, 1989, 1994, 1999, 2004, 2009, 2014, 2019, 2024]
-    - name: "mart_partecipazione_comuni"
-      sql: "sql/mart_partecipazione_comuni.sql"
+    - name: "mart_serie_comune"
+      sql: "sql/mart_serie_comune.sql"
       years: [1979, 1984, 1989, 1994, 1999, 2004, 2009, 2014, 2019, 2024]
   validate:
     table_rules:
@@ -93,8 +93,8 @@ mart:
           - lista
           - tot_voti_lista
         min_rows: 100
-      mart_partecipazione_comuni:
-        required_columns: [anno, regione, comune, elettori, votanti, affluenza_pct]
+      mart_serie_comune:
+        required_columns: [anno, regione, provincia, circoscrizione, comune, codice_istat, elettori, votanti, affluenza_pct]
         primary_key: [anno, regione, comune]
         # votanti può non essere valorizzato dalla fonte
         not_null: [anno, regione, comune, elettori]

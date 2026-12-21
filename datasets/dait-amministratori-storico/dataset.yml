@@ -108,11 +108,12 @@ mart:
       sql: "sql/mart_genere_anno.sql"
     - name: "mart_profilo_anno"
       sql: "sql/mart_profilo_anno.sql"
-    - name: "mart_comuni"
-      sql: "sql/mart_comuni.sql"
+    - name: "mart_serie_comune"
+      sql: "sql/mart_serie_comune.sql"
   required_tables:
     - "mart_genere_anno"
     - "mart_profilo_anno"
+    - "mart_serie_comune"
   validate:
     table_rules:
       mart_genere_anno:
@@ -129,10 +130,10 @@ mart:
           - anno_snapshot
           - descrizione_carica
         min_rows: 200
-      mart_comuni:
-        required_columns: [anno_snapshot, codice_dait_completo, codice_istat_comune, comune, n_amministratori, n_cariche, quota_femmine_pct, eta_media]
+      mart_serie_comune:
+        required_columns: [anno_snapshot, codice_dait_completo, codice_istat, comune, sigla_provincia, regione, popolazione_censita, n_amministratori, n_cariche, n_liste, quota_femmine_pct, eta_media]
         primary_key: [anno_snapshot, codice_dait_completo]
-        not_null: [anno_snapshot, codice_dait_completo, comune]
+        not_null: [anno_snapshot, codice_dait_completo, comune, codice_istat]
         min_rows: 250000
 
 validation:

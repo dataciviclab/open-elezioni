@@ -9,7 +9,7 @@ datasets/elezioni-regionali/
 ├── sql/
 │   ├── clean.sql                        # schema unificato 12 colonne
 │   ├── mart_partecipazione.sql          # anno × regione
-│   ├── mart_partecipazione_comuni.sql   # anno × regione × comune
+│   ├── mart_serie_comune.sql            # anno × regione × comune (serie)
 │   └── mart_voti_per_lista.sql          # anno × lista
 ├── README.md
 └── notes.md
@@ -133,10 +133,10 @@ TOOLKIT_ALLOW_SCRIPT_SOURCE=1 toolkit run -c datasets/elezioni-regionali/dataset
 
 ## Mart comunale (2026-12-21)
 
-`mart_partecipazione_comuni`: anno × regione × comune, **78.275 righe** (1970-2025), colonne `provincia`, `codice_istat_comune` (VARCHAR 6, nullable), `elettori`, `votanti`, `affluenza_pct`. Riusa la deduplica `MAX(elettori/votanti)` del mart regionale: i totali per anno coincidono con `mart_partecipazione` (verificato su tutti gli anni).
+`mart_serie_comune`: anno × regione × comune, **78.275 righe** (1970-2025), colonne `provincia`, `codice_istat` (VARCHAR 6, nullable), `elettori`, `votanti`, `affluenza_pct`. Riusa la deduplica `MAX(elettori/votanti)` del mart regionale: i totali per anno coincidono con `mart_partecipazione` (verificato su tutti gli anni). Etichette `regione`/`comune`/`provincia` normalizzate in maiuscolo.
 
-- `codice_istat_comune` è NULL per 3.095 righe (3,95%). Il join del clean è per **nome** (`UPPER(TRIM(comune)) = sut.comune_norm`), non per codice: il bridge SUT ha solo i comuni attuali e per gli omonimi restituisce NULL di proposito. Dei gruppi nulli: 68 sono omonimi, i restanti sono soprattutto comuni soppressi/fusi (es. Abetone → Abetone Cutigliano, Acquarica del Capo → Presicce-Acquarica, Alano di Piave → Setteville) che oggi non esistono nel SUT.
-- 2 gruppi storici (Cortenova 1995 e 2000) hanno due province nello stesso anno: la chiave regione × comune li unisce.
+- `codice_istat` è NULL per 3.107 righe (3,97%). Il join del clean è per **nome** (`UPPER(TRIM(comune)) = sut.comune_norm`), non per codice: il bridge SUT ha solo i comuni attuali e per gli omonimi restituisce NULL di proposito. Dei gruppi nulli: 68 sono omonimi, i restanti sono soprattutto comuni soppressi/fusi (es. Abetone → Abetone Cutigliano, Acquarica del Capo → Presicce-Acquarica, Alano di Piave → Setteville) che oggi non esistono nel SUT.
+- 2 gruppi storici (Cortenova 1995 e 2000) hanno due province nello stesso anno: la chiave regione × comune li unisce e `provincia` prende il MAX. `provincia` è NULL in 2.700 righe (la fonte non la valorizza in alcuni anni).
 - `affluenza_pct` è calcolata per comune, non è una media di percentuali; è NULL per Potenza 2024 (votanti non valorizzati dalla fonte).
 
 ## Cross-repo
