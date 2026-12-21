@@ -12,7 +12,7 @@
 ## Grano e chiave
 
 - Clean: chiave `[data_elezione, regione, provincia, collegio, comune, turno, candidato, lista]` unica; `not_null`: `[data_elezione]`; `min_rows`: 100.
-  - `mart_voti_lista_collegio`: chiave `[data_elezione, regione, provincia, collegio, comune, lista, candidato]`, `not_null`: `[data_elezione, regione, provincia, collegio, comune, lista, candidato]`, `min_rows`: 100.
+  - `mart_voti_lista_collegio`: chiave `[data_elezione, regione, provincia, collegio, comune, lista, candidato, codice_istat]`, `not_null`: `[data_elezione, regione, provincia, collegio, comune, lista, candidato]`, `min_rows`: 100.
 
 ## Qualità
 

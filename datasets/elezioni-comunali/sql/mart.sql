@@ -24,6 +24,8 @@ SELECT
     MAX(COALESCE(seggi_lista, 0)) AS seggi_lista,
     MAX(COALESCE(elettori, 0)) AS elettori,
     MAX(COALESCE(votanti, 0)) AS votanti,
+    -- Codice ISTAT del comune (NULL se il bridge SUT non risolve il nome)
+    MAX(codice_istat) AS codice_istat,
     -- Quante righe lista con lo stesso nome sono state aggregate qui.
     -- 1 = nessuna ambiguità; >1 = liste omonime (la fonte non ha un id di
     -- lista, quindi non sono distinguibili: `voti_lista` è la loro somma).

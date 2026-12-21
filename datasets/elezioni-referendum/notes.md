@@ -41,7 +41,7 @@ Colonne variabili per anno (normalizzate via COL_MAP regex):
 ## Allineamento standard
 
 - Clean: 245528 righe, 19 colonne; chiave `[data_elezione, regione, provincia, comune, num_quesito, occorrenza]` unica; `not_null`: `[data_elezione, occorrenza]`; `min_rows`: 90.
-- `mart_voti_quesito_comune`: 245322 righe, 21 colonne; chiave `[data_elezione, regione, provincia, comune, num_quesito]`; `not_null`: `[data_elezione, regione, provincia]`; null: `codice_elettorale` 13393, `num_quesito` 103, `schede_contestate` 205807, `pct_no` 6, `comune` 5144, `schede_nulle` 205807, `codice_istat` 13393, `codice_belfiore` 13393, `pct_si` 6.
+- `mart_voti_quesito_comune`: 245322 righe, 21 colonne; chiave `[data_elezione, regione, provincia, comune, num_quesito, codice_istat]`; `not_null`: `[data_elezione, regione, provincia]`; null: `codice_elettorale` 13393, `num_quesito` 103, `schede_contestate` 205807, `pct_no` 6, `comune` 5144, `schede_nulle` 205807, `codice_istat` 13393, `codice_belfiore` 13393, `pct_si` 6.
 - `mart_trend`: 480 righe, 6 colonne; chiave `[regione, anno]`; `not_null`: `[regione, anno]`; null: nessuno.
 - Null nel clean: `codice_elettorale` 13599, `elettori_uomini` 112415, `num_quesito` 309, `comune` 5350, `schede_nulle` 206013, `schede_contestate` 206013, `votanti_uomini` 144688, `codice_istat` 13599, `codice_belfiore` 13599.
 - Componenti nullable della chiave: `mart_voti_quesito_comune`: `comune` 5144, `num_quesito` 103; clean: `comune` 5350, `num_quesito` 309. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.
