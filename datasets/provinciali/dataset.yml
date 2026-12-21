@@ -73,7 +73,7 @@ mart:
     table_rules:
       mart_voti_lista_collegio:
         required_columns: [data_elezione, anno, regione, provincia, collegio, comune, lista, candidato, tot_voti_lista, voti_candidato, elettori, votanti, schede_bianche, codice_istat, codice_belfiore, codice_elettorale, match_sut]
-        primary_key: [data_elezione, regione, provincia, collegio, comune, lista, candidato]
+        primary_key: [data_elezione, regione, provincia, collegio, comune, lista, candidato, codice_istat]
         not_null:
           - data_elezione
           - regione
