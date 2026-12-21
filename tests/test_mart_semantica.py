@@ -398,3 +398,169 @@ def test_mart_serie_comune_dait_storico() -> None:
     assert row["comune"] == "TORINO"
     assert row["n_amministratori"] == 2
     assert row["eta_media"] == pytest.approx(40.0)
+
+
+# ── Mart aggregati per schede DE ────────────────────────────────────────────
+
+
+@pytest.mark.regression
+def test_mart_serie_italia_comunali_dedup_per_comune() -> None:
+    """Elettori/votanti comunali ripetuti per lista: MAX per comune, non SUM."""
+    rows = run_mart(
+        COMUNALI / "mart_serie_italia.sql",
+        columns=["data_elezione", "turno", "regione", "provincia", "comune", "elettori", "votanti"],
+        values=(
+            "(DATE '2024-06-09',1,'LOMBARDIA','MILANO','MILANO',1000,800),"
+            "(DATE '2024-06-09',1,'LOMBARDIA','MILANO','MILANO',1000,800),"
+            "(DATE '2024-06-09',1,'LOMBARDIA','MILANO','SESTO',500,400),"
+            "(DATE '2024-06-09',2,'LOMBARDIA','MILANO','MILANO',1000,700)"
+        ),
+    )
+    by_turno = {row["turno"]: row for row in rows}
+    assert set(by_turno) == {1, 2}
+    assert by_turno[1]["elettori"] == 1500
+    assert by_turno[1]["votanti"] == 1200
+    assert by_turno[1]["affluenza_pct"] == pytest.approx(80.0)
+    assert by_turno[1]["comuni"] == 2
+    assert by_turno[2]["elettori"] == 1000
+
+
+@pytest.mark.regression
+def test_mart_ranking_candidato_dedup_liste_e_turno() -> None:
+    """Il candidato su più liste non moltiplica i voti; solo turno 1."""
+    rows = run_mart(
+        COMUNALI / "mart_ranking_candidato.sql",
+        columns=[
+            "data_elezione", "regione", "provincia", "comune", "turno",
+            "candidato", "lista", "voti_candidato", "voti_lista",
+            "elettori", "votanti", "codice_istat",
+        ],
+        values=(
+            "(DATE '2019-05-26','LOMBARDIA','MILANO','MILANO',1,'ROSSI MARIO','LISTA A',500,100,1000,800,'015146'),"
+            "(DATE '2019-05-26','LOMBARDIA','MILANO','MILANO',1,'ROSSI MARIO','LISTA B',500,300,1000,800,'015146'),"
+            "(DATE '2019-05-26','LOMBARDIA','MILANO','MILANO',2,'BIANCHI ANNA','LISTA A',400,100,1000,700,'015146')"
+        ),
+    )
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["anno"] == 2019
+    assert row["candidato"] == "ROSSI MARIO"
+    assert row["lista"] == "LISTA B"
+    assert row["voti_candidato"] == 500
+    assert row["codice_istat"] == "015146"
+
+
+@pytest.mark.regression
+def test_mart_serie_quesito_referendum_distingue_date() -> None:
+    """Due referendum nello stesso anno restano due righe; esclusi i quesiti NULL."""
+    rows = run_mart(
+        REFERENDUM / "mart_serie_quesito.sql",
+        columns=[
+            "data_elezione", "num_quesito", "regione", "provincia", "comune",
+            "elettori", "votanti", "voti_si", "voti_no",
+        ],
+        values=(
+            "(DATE '2016-04-17',1,'LAZIO','ROMA','ROMA',1000,600,300,250),"
+            "(DATE '2016-04-17',1,'LAZIO','VITERBO','VITERBO',500,300,150,120),"
+            "(DATE '2016-12-04',1,'LAZIO','ROMA','ROMA',1000,700,400,250),"
+            "(DATE '2016-12-04',NULL,'LAZIO','ROMA','ROMA',1000,700,400,250)"
+        ),
+    )
+    assert len(rows) == 2
+    first, second = sorted(rows, key=lambda row: row["data_elezione"])
+    assert first["elettori"] == 1500
+    assert first["votanti"] == 900
+    assert first["voti_si"] == 450
+    assert first["voti_no"] == 370
+    assert second["elettori"] == 1000
+    assert second["voti_si"] == 400
+
+
+@pytest.mark.regression
+def test_mart_serie_lista_provinciali_dedup_per_unita() -> None:
+    """voti_lista ripetuto sui candidati della lista: MAX per unità, poi SUM."""
+    rows = run_mart(
+        PROVINCIALI / "mart_serie_lista.sql",
+        columns=["data_elezione", "turno", "lista", "regione", "provincia", "collegio", "comune", "voti_lista"],
+        values=(
+            "(DATE '2004-06-12',1,'FORZA ITALIA','PIEMONTE','TORINO','TORINO-1','TORINO',100),"
+            "(DATE '2004-06-12',1,'FORZA ITALIA','PIEMONTE','TORINO','TORINO-1','TORINO',100),"
+            "(DATE '2004-06-12',1,'FORZA ITALIA','PIEMONTE','TORINO','TORINO-2','TORINO',200),"
+            "(DATE '2004-06-12',1,'LISTA B','PIEMONTE','TORINO','TORINO-1','TORINO',300)"
+        ),
+    )
+    by_lista = {row["lista"]: row for row in rows}
+    assert by_lista["FORZA ITALIA"]["tot_voti_lista"] == 300
+    assert by_lista["LISTA B"]["tot_voti_lista"] == 300
+    assert by_lista["FORZA ITALIA"]["pct_voti"] == pytest.approx(50.0)
+
+
+@pytest.mark.contract
+def test_mart_serie_regione_dait_locali_e_fasce_eta() -> None:
+    """Dati locali: regione canonica dal codice DAIT e fasce di età al 31/12."""
+    region_rows = run_mart(
+        LOCALI / "mart_serie_regione.sql",
+        columns=["anno", "livello_ente", "codice_dait_completo", "descrizione_carica", "sesso", "data_nascita", "codice_regione"],
+        values=(
+            "(2026,'comune','03001001','Sindaco','F',DATE '1980-07-01','03'),"
+            "(2026,'comune','03001002','Consigliere','M','1990-01-01'::DATE,'03'),"
+            "(2026,'provincia','03000000','Presidente','M',DATE '1970-01-01','03')"
+        ),
+    )
+    assert len(region_rows) == 1
+    reg = region_rows[0]
+    assert reg["codice_regione_dait"] == "03"
+    assert reg["regione"] == "LOMBARDIA"
+    assert reg["n_amministratori"] == 2
+    assert reg["n_comuni"] == 2
+    assert reg["quota_femmine_pct"] == pytest.approx(50.0)
+    assert reg["eta_media"] == pytest.approx(41.0)
+
+    fasce = run_mart(
+        LOCALI / "mart_composizione_fascia_eta.sql",
+        columns=["anno", "livello_ente", "sesso", "data_nascita"],
+        values=(
+            "(2026,'comune','F',DATE '2000-01-01'),"
+            "(2026,'comune','M',DATE '1950-01-01')"
+        ),
+    )
+    by_fascia = {(row["fascia_eta"], row["sesso"]): row["n_amministratori"] for row in fasce}
+    assert by_fascia == {("under_30", "F"): 1, ("over_65", "M"): 1}
+
+
+@pytest.mark.contract
+def test_mart_serie_regione_dait_storico() -> None:
+    """Storico: etichetta regione canonica ed esclusione Commissario Regionale."""
+    rows = run_mart(
+        STORICO / "mart_serie_regione.sql",
+        columns=["anno_snapshot", "descrizione_carica", "descrizione_regione", "codice_dait_completo", "sesso", "data_nascita"],
+        values=(
+            "(2025,'Consigliere','EMILIA ROMAGNA','08001001','F',DATE '1980-07-01'),"
+            "(2025,'Consigliere','EMILIA ROMAGNA','08001001','M',DATE '1990-01-01'),"
+            "(2025,'Commissario Regionale','EMILIA ROMAGNA','08001001','M',DATE '1970-01-01')"
+        ),
+    )
+    assert len(rows) == 1
+    assert rows[0]["regione"] == "EMILIA-ROMAGNA"
+    assert rows[0]["n_amministratori"] == 2
+    assert rows[0]["quota_femmine_pct"] == pytest.approx(50.0)
+    assert rows[0]["eta_media"] == pytest.approx(40.0)
+
+
+@pytest.mark.regression
+def test_mart_serie_camera_senato_dedup_per_comune() -> None:
+    """Politiche: elettori_totali ripetuti per lista: MAX per comune."""
+    rows = run_mart(
+        POLITICHE / "mart_serie_camera_senato.sql",
+        columns=["data_elezione", "camera_senato", "circoscrizione", "comune", "elettori_totali", "votanti_totali"],
+        values=(
+            "(DATE '1948-04-18','C','CIRCO_A','COMUNE_A',1000,800),"
+            "(DATE '1948-04-18','C','CIRCO_A','COMUNE_A',1000,800),"
+            "(DATE '1948-04-18','C','CIRCO_A','COMUNE_B',500,400)"
+        ),
+    )
+    assert len(rows) == 1
+    row = rows[0]
+    assert row["elettori"] == 1500
+    assert row["votanti"] == 1200
+    assert row["affluenza_pct"] == pytest.approx(80.0)
