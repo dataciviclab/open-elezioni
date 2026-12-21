@@ -7,12 +7,17 @@
 ## Struttura
 
 - Clean: 393441 righe, 19 colonne (`data_elezione`, `regione`, `provincia`, `collegio`, `comune`, `turno`, `candidato`, `lista`, `voti_candidato`, `voti_lista`, `elettori`, `elettori_maschi`, `votanti`, `votanti_maschi`, `schede_bianche`, `codice_istat`, `codice_belfiore`, `codice_elettorale`, `match_sut`).
-- Mart: `mart_voti_lista_collegio` (320462 righe, 17 colonne).
+- Mart: `mart_voti_lista_collegio` (320462 righe, 17 colonne) + serie aggregate per le schede DE: `mart_serie_italia`, `mart_serie_regione`, `mart_serie_provincia`, `mart_serie_lista`.
 
 ## Grano e chiave
 
 - Clean: chiave `[data_elezione, regione, provincia, collegio, comune, turno, candidato, lista]` unica; `not_null`: `[data_elezione]`; `min_rows`: 100.
   - `mart_voti_lista_collegio`: chiave `[data_elezione, regione, provincia, collegio, comune, lista, candidato]`, `codice_istat` è un attributo (MAX per gruppo), non fa parte del grano; `not_null`: `[data_elezione, regione, provincia, collegio, comune, lista, candidato]`, `min_rows`: 100.
+  - `mart_serie_italia`: 15 righe, 7 colonne; chiave `[anno, turno]`; dedup MAX elettori/votanti per data_elezione × regione × provincia × collegio × comune × turno (i collegi di una città hanno elettorati distinti).
+  - `mart_serie_regione`: 98 righe, 8 colonne; chiave `[anno, regione, turno]`; solo 16 regioni nella fonte (mancano le regioni a statuto speciale / senza elezioni provinciali nel perimetro).
+  - `mart_serie_provincia`: 236 righe, 9 colonne; chiave `[anno, regione, provincia, turno]`; `collegi` conta i collegi distinti nell'anno.
+  - `mart_serie_lista`: 1540 righe, 5 colonne; chiave `[anno, turno, lista]`; `tot_voti_lista` = SUM dopo MAX di `voti_lista` per lista × unità elettorale (in clean il valore è ripetuto sui candidati della lista); `pct_voti` sul totale liste anno×turno.
+  - Il 2005 e il 2010 hanno due date di elezione nello stesso anno: `anno` aggrega entrambe (usare `turno` per filtrare).
 
 ## Qualità
 

@@ -29,6 +29,8 @@ UTF-8 con BOM, delimitatore punto e virgola.
 - Clean: 1189877 righe, 14 colonne; chiave `[data_elezione, circoscrizione, regione, provincia, comune, lista]` unica; `not_null`: `[data_elezione]`; `min_rows`: 100.
 - `mart_partecipazione`: 50 righe, 6 colonne; chiave `[anno, circoscrizione]`; `not_null`: `[anno, circoscrizione, elettori, votanti]`; null: nessuno.
 - `mart_voti_per_lista`: 169 righe, 4 colonne; chiave `[anno, lista]`; `not_null`: `[anno, lista, tot_voti_lista]`; null: nessuno.
+- `mart_serie_italia`: 10 righe, 6 colonne; chiave `[anno]`; `not_null`: `[anno, elettori, votanti]`; null: nessuno. Serie nazionale per KPI/series.
+- `mart_serie_regione`: 200 righe (20 regioni × 10 anni), 6 colonne; chiave `[anno, regione]`; `not_null`: `[anno, regione, elettori, votanti]`; null: nessuno; etichette regionali canoniche (varianti storiche ricondotte a `ABRUZZO`, `EMILIA-ROMAGNA`, `FRIULI-VENEZIA GIULIA`, `TRENTINO-ALTO ADIGE`, `VALLE D'AOSTA`).
 - `mart_serie_comune`: 80.523 righe, 9 colonne; chiave `[anno, regione, comune]`; `not_null`: `[anno, regione, comune, elettori]`; `votanti`/`affluenza_pct` nullable se la fonte non li valorizza.
 - Null nel clean: `codice_elettorale` 73956, `schede_bianche` 41, `codice_istat` 73956, `codice_belfiore` 73956.
 

@@ -79,6 +79,8 @@
 
 `mart_serie_comune`: un comune = `codice_dait_completo` (9 cifre), con `codice_istat` zero-padded a 6 cifre (sempre valorizzato). Grano `anno_snapshot × codice_dait_completo`; metriche `n_amministratori`, `n_cariche`, `n_liste`, `quota_femmine_pct`, `eta_media` (al 31/12), `popolazione_censita`; esclusa la carica `Commissario Regionale`.
 
+`mart_serie_regione`: aggregato leggero per regione (anno_snapshot × regione) con `n_amministratori`, `n_comuni`, `quota_femmine_pct`, `eta_media` (al 31/12), per mappa/ranking delle schede DE senza leggere i 318k comuni.
+
 ## Aggiornamento 2026-10-09 (creazione)
 
 - Dataset creato da zero su branch feat/dait-amm-storico
@@ -93,5 +95,6 @@
 - `mart_profilo_anno`: 697 righe, 6 colonne; chiave `[anno_snapshot, descrizione_carica]`; `not_null`: `[anno_snapshot, descrizione_carica]`; null: `eta_media` 165.
 - `mart_serie_comune`: 318.612 righe, 12 colonne; chiave `[anno_snapshot, codice_dait_completo]`; `not_null`: `[anno_snapshot, codice_dait_completo, comune, codice_istat]`; null: `eta_media` 3925, `popolazione_censita` 727; `codice_istat` sempre valorizzato (6 cifre).
 - `mart_serie_comune` copre 1986-2025 (6.563-8.099 comuni per anno) con `codice_istat` zero-padded, joinabile con `comuni_master`. Esclusa la carica non comunale `Commissario Regionale` (50 righe).
+- `mart_serie_regione`: 800 righe (40 anni × 20 regioni), 6 colonne; chiave `[anno_snapshot, regione]`; `not_null`: `[anno_snapshot, regione, n_amministratori]`; null: nessuno; stessa esclusione di `Commissario Regionale`, etichette regionali canoniche (`EMILIA-ROMAGNA` con trattino).
 - Null nel clean: `data_fine_incarico` 6074726, `sesso` 5926, `data_cessazione` 1222564, `consiglieri_spettanti` 9636, `consiglieri_eletti` 5694805, `funzione` 6075266, `sede_nascita` 7788, `incarico` 6048803, `data_inizio_funzione` 6075264, `data_fine_funzione` 6075403, `professione` 435298, `popolazione_censita` 9636, `assessori_assegnati` 9643, `data_nascita` 5993, `lista_appartenenza` 297827, `titolo_studio` 309218, `data_inizio_incarico` 6048803, `data_ballottaggio` 5888675, `livello_carica` 134.
 - Componenti nullable della chiave: clean: `data_nascita` 5993, `livello_carica` 134, `incarico` 6048803, `data_cessazione` 1222564, `lista_appartenenza` 297827. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.

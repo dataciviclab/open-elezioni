@@ -67,8 +67,24 @@ mart:
   tables:
     - name: "mart_voti_lista_collegio"
       sql: "sql/mart.sql"
+    - name: "mart_serie_italia"
+      sql: "sql/mart_serie_italia.sql"
+      years: [2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011]
+    - name: "mart_serie_regione"
+      sql: "sql/mart_serie_regione.sql"
+      years: [2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011]
+    - name: "mart_serie_provincia"
+      sql: "sql/mart_serie_provincia.sql"
+      years: [2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011]
+    - name: "mart_serie_lista"
+      sql: "sql/mart_serie_lista.sql"
+      years: [2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011]
   required_tables:
     - "mart_voti_lista_collegio"
+    - "mart_serie_italia"
+    - "mart_serie_regione"
+    - "mart_serie_provincia"
+    - "mart_serie_lista"
   validate:
     table_rules:
       mart_voti_lista_collegio:
@@ -83,6 +99,26 @@ mart:
           - lista
           - candidato
         min_rows: 100
+      mart_serie_italia:
+        required_columns: [anno, turno, elettori, votanti, affluenza_pct, comuni, province]
+        primary_key: [anno, turno]
+        not_null: [anno, turno, elettori, votanti]
+        min_rows: 8
+      mart_serie_regione:
+        required_columns: [anno, regione, turno, elettori, votanti, affluenza_pct, comuni, province]
+        primary_key: [anno, regione, turno]
+        not_null: [anno, regione, turno, elettori, votanti]
+        min_rows: 50
+      mart_serie_provincia:
+        required_columns: [anno, regione, provincia, turno, elettori, votanti, affluenza_pct, comuni, collegi]
+        primary_key: [anno, regione, provincia, turno]
+        not_null: [anno, regione, provincia, turno, elettori, votanti]
+        min_rows: 100
+      mart_serie_lista:
+        required_columns: [anno, turno, lista, tot_voti_lista, pct_voti]
+        primary_key: [anno, turno, lista]
+        not_null: [anno, turno, lista, tot_voti_lista]
+        min_rows: 500
 
 validation:
   fail_on_error: true
