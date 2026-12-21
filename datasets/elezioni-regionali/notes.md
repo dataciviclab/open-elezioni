@@ -135,9 +135,9 @@ TOOLKIT_ALLOW_SCRIPT_SOURCE=1 toolkit run -c datasets/elezioni-regionali/dataset
 
 `mart_partecipazione_comuni`: anno × regione × comune, **78.275 righe** (1970-2025), colonne `provincia`, `codice_istat_comune` (VARCHAR 6, nullable), `elettori`, `votanti`, `affluenza_pct`. Riusa la deduplica `MAX(elettori/votanti)` del mart regionale: i totali per anno coincidono con `mart_partecipazione` (verificato su tutti gli anni).
 
-- `codice_istat_comune` è NULL per 3.095 righe (3,95%): comuni omonimi (il bridge SUT lascia il codice NULL di proposito) o nomi non risolti.
+- `codice_istat_comune` è NULL per 3.095 righe (3,95%). Il join del clean è per **nome** (`UPPER(TRIM(comune)) = sut.comune_norm`), non per codice: il bridge SUT ha solo i comuni attuali e per gli omonimi restituisce NULL di proposito. Dei gruppi nulli: 68 sono omonimi, i restanti sono soprattutto comuni soppressi/fusi (es. Abetone → Abetone Cutigliano, Acquarica del Capo → Presicce-Acquarica, Alano di Piave → Setteville) che oggi non esistono nel SUT.
 - 2 gruppi storici (Cortenova 1995 e 2000) hanno due province nello stesso anno: la chiave regione × comune li unisce.
-- `affluenza_pct` è calcolata per comune, non è una media di percentuali.
+- `affluenza_pct` è calcolata per comune, non è una media di percentuali; è NULL per Potenza 2024 (votanti non valorizzati dalla fonte).
 
 ## Cross-repo
 

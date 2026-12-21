@@ -99,7 +99,8 @@ mart:
       mart_partecipazione_comuni:
         required_columns: [anno, regione, comune, elettori, votanti, affluenza_pct]
         primary_key: [anno, regione, comune]
-        not_null: [anno, regione, comune, elettori, votanti]
+        # votanti non è sempre valorizzato dalla fonte (Potenza 2024)
+        not_null: [anno, regione, comune, elettori]
         min_rows: 60000
 
 validation:
