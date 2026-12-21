@@ -7,8 +7,10 @@ datasets/elezioni-regionali/
 ├── dataset.yml        # script source multi-anno
 ├── preprocess.py      # download, unzip, normalizza
 ├── sql/
-│   ├── clean.sql      # schema unificato 12 colonne
-│   └── mart.sql       # aggregazione lista × comune
+│   ├── clean.sql                        # schema unificato 12 colonne
+│   ├── mart_partecipazione.sql          # anno × regione
+│   ├── mart_partecipazione_comuni.sql   # anno × regione × comune
+│   └── mart_voti_per_lista.sql          # anno × lista
 ├── README.md
 └── notes.md
 ```
@@ -128,6 +130,14 @@ TOOLKIT_ALLOW_SCRIPT_SOURCE=1 toolkit run -c datasets/elezioni-regionali/dataset
 | 2024 | 31.055 |
 | 2025 | 31.851 |
 | **Totale** | **~1,01 M** |
+
+## Mart comunale (2026-12-21)
+
+`mart_partecipazione_comuni`: anno × regione × comune, **78.275 righe** (1970-2025), colonne `provincia`, `codice_istat_comune` (VARCHAR 6, nullable), `elettori`, `votanti`, `affluenza_pct`. Riusa la deduplica `MAX(elettori/votanti)` del mart regionale: i totali per anno coincidono con `mart_partecipazione` (verificato su tutti gli anni).
+
+- `codice_istat_comune` è NULL per 3.095 righe (3,95%): comuni omonimi (il bridge SUT lascia il codice NULL di proposito) o nomi non risolti.
+- 2 gruppi storici (Cortenova 1995 e 2000) hanno due province nello stesso anno: la chiave regione × comune li unisce.
+- `affluenza_pct` è calcolata per comune, non è una media di percentuali.
 
 ## Cross-repo
 
