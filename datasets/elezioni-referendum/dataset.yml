@@ -31,6 +31,7 @@ clean:
   sql: "sql/clean.sql"
   required_columns:
     - data_elezione
+    - anno
     - regione
     - provincia
     - comune
@@ -44,6 +45,7 @@ clean:
     - schede_bianche
     - schede_contestate
     - num_quesito
+    - quesito_codice
     - codice_istat
     - codice_belfiore
     - codice_elettorale

@@ -67,6 +67,7 @@ clean:
     - anno
     - livello_ente
     - codice_regione
+    - regione
     - codice_provincia
     - codice_comune
     - codice_dait_completo

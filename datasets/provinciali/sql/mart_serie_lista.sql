@@ -7,6 +7,7 @@
 WITH per_lista_unita AS (
     SELECT
         data_elezione,
+        anno,
         turno,
         lista,
         regione,
@@ -20,11 +21,11 @@ WITH per_lista_unita AS (
       AND voti_lista IS NOT NULL
       AND comune IS NOT NULL
       AND turno IS NOT NULL
-    GROUP BY 1, 2, 3, 4, 5, 6, 7
+    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
 ),
 per_lista AS (
     SELECT
-        CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
+        anno,
         turno,
         lista,
         SUM(voti_lista_unita) AS tot_voti_lista

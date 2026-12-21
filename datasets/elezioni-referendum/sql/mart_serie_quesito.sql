@@ -3,11 +3,12 @@
 -- Grano: data_elezione × num_quesito. `elettori`/`votanti` sono valori del
 -- comune (o provincia pre-2011) ripetuti: si prende il MAX per unità locale
 -- prima di sommare; i voti SI/NO sono sommati per unità e poi per elezione.
--- Esclusi i 3 quesiti del 1995 con codice alfabetico (`num_quesito` NULL nel
--- clean, non distinguibili): restano nel mart di dettaglio.
+-- I 3 quesiti del 1995 con codice alfabetico sono mappati 10/11/12 gia' nel
+-- clean (A/D/E); `num_quesito` e' valorizzato per tutte le elezioni.
 WITH per_unita AS (
     SELECT
         data_elezione,
+        anno,
         num_quesito,
         regione,
         provincia,
@@ -18,10 +19,10 @@ WITH per_unita AS (
         SUM(voti_no) AS voti_no_unita
     FROM clean_input
     WHERE num_quesito IS NOT NULL
-    GROUP BY 1, 2, 3, 4, 5
+    GROUP BY 1, 2, 3, 4, 5, 6
 )
 SELECT
-    CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
+    MAX(anno) AS anno,
     data_elezione,
     num_quesito,
     SUM(elettori_unita) AS elettori,

@@ -5,7 +5,7 @@
 -- dell'anno (regioni diverse votano in date diverse).
 WITH per_comune AS (
     SELECT
-        CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
+        anno,
         regione,
         comune,
         MAX(elettori) AS elettori_comune,

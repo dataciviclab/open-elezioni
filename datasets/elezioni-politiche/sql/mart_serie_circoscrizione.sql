@@ -5,7 +5,7 @@
 -- il confronto territoriale e che `mart_trend` teneva insieme al growth.
 WITH per_comune AS (
     SELECT
-        CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
+        anno,
         camera_senato,
         circoscrizione,
         comune,

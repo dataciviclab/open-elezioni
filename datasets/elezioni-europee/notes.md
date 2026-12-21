@@ -26,7 +26,7 @@ UTF-8 con BOM, delimitatore punto e virgola.
 
 ## Allineamento standard
 
-- Clean: 1189877 righe, 14 colonne; chiave `[data_elezione, circoscrizione, regione, provincia, comune, lista]` unica; `not_null`: `[data_elezione]`; `min_rows`: 100.
+- Clean: 1189877 righe, 15 colonne (`anno`, regione canonica e etichette geografiche maiuscole); chiave `[data_elezione, circoscrizione, regione, provincia, comune, lista]` unica; `not_null`: `[data_elezione]`; `min_rows`: 100.
 - `mart_partecipazione`: 50 righe, 6 colonne; chiave `[anno, circoscrizione]`; `not_null`: `[anno, circoscrizione, elettori, votanti]`; null: nessuno.
 - `mart_voti_per_lista`: 169 righe, 4 colonne; chiave `[anno, lista]`; `not_null`: `[anno, lista, tot_voti_lista]`; null: nessuno.
 - `mart_serie_italia`: 10 righe, 6 colonne; chiave `[anno]`; `not_null`: `[anno, elettori, votanti]`; null: nessuno. Serie nazionale per KPI/series.

@@ -29,10 +29,10 @@ Colonne variabili per anno (normalizzate via COL_MAP regex):
   803.632 sì) e' escluso: usa `RIPARTIZIONE`/`NAZIONE`, non
   regione/provincia/comune, e senza esclusione entrerebbero righe con comune
   vuoto. Il clean non copre quindi il voto dall'estero.
-- 1995: tre quesiti hanno codice alfabetico (A, D, E); `clean.sql` casta
-  `num_quesito` a BIGINT e nel clean restano NULL (i voti sono presenti).
-  Il conteggio dei quesiti distinti nel clean e' quindi 79: i tre codici
-  alfabetici del 1995 non entrano nel conteggio.
+- 1995: tre quesiti hanno codice alfabetico (A, D, E). Il clean conserva il
+  codice raw in `quesito_codice` e mappa A/D/E in 10/11/12 in `num_quesito`
+  (1-9 restano i codici numerici): tutti i 12 quesiti sono distinti e
+  aggregabili. `occorrenza` ora è 1 per tutte le righe.
 
 ## Note
 - I quesiti multipli per anno hanno lo stesso num_quesito per tutti i comuni
@@ -40,12 +40,12 @@ Colonne variabili per anno (normalizzate via COL_MAP regex):
 
 ## Allineamento standard
 
-- Clean: 245528 righe, 19 colonne; chiave `[data_elezione, regione, provincia, comune, num_quesito, occorrenza]` unica; `not_null`: `[data_elezione, occorrenza]`; `min_rows`: 90.
-- `mart_voti_quesito_comune`: 245322 righe, 21 colonne; chiave `[data_elezione, regione, provincia, comune, num_quesito]`; `codice_istat` è un attributo (ANY_VALUE per gruppo), non fa parte del grano; `not_null`: `[data_elezione, regione, provincia]`; null: `codice_elettorale` 13393, `num_quesito` 103, `schede_contestate` 205807, `pct_no` 6, `comune` 5144, `schede_nulle` 205807, `codice_istat` 13393, `codice_belfiore` 13393, `pct_si` 6.
+- Clean: 245528 righe, 21 colonne; chiave `[data_elezione, regione, provincia, comune, num_quesito, occorrenza]` unica; `not_null`: `[data_elezione, occorrenza]`; `min_rows`: 90; `anno` da `data_elezione`, regione canonica, `quesito_codice` raw e `num_quesito` 1-12 (1995 A/D/E → 10/11/12).
+- `mart_voti_quesito_comune`: 245528 righe (i 3 quesiti 1995 non sono più collassati), 21 colonne; chiave `[data_elezione, regione, provincia, comune, num_quesito]`; `codice_istat` è un attributo (ANY_VALUE per gruppo), non fa parte del grano; `not_null`: `[data_elezione, regione, provincia]`; null: `codice_elettorale` 13393, `schede_contestate` 205807, `pct_no` 6, `comune` 5144, `schede_nulle` 205807, `codice_istat` 13393, `codice_belfiore` 13393, `pct_si` 6.
 - `mart_trend`: 480 righe, 6 colonne; chiave `[regione, anno]`; `not_null`: `[regione, anno]`; null: nessuno.
-- `mart_serie_quesito`: 80 righe, 10 colonne; chiave `[data_elezione, num_quesito]`; `not_null`: `[data_elezione, num_quesito, elettori, votanti]`; null: nessuno. Dedup MAX elettori/votanti per unità locale (comune, o provincia pre-2011); serie per KPI/series. I 3 quesiti del 1995 con `num_quesito` NULL sono esclusi (restano nel mart di dettaglio).
-- `mart_serie_regione`: 1600 righe (80 elezioni × 20 regioni), 11 colonne; chiave `[data_elezione, regione, num_quesito]`; `not_null`: `[data_elezione, regione, num_quesito, elettori, votanti]`; null: nessuno; quote SI/NO e affluenza pesate; regioni canoniche.
+- `mart_serie_quesito`: 83 righe, 10 colonne; chiave `[data_elezione, num_quesito]`; `not_null`: `[data_elezione, num_quesito, elettori, votanti]`; null: nessuno. Dedup MAX elettori/votanti per unità locale (comune, o provincia pre-2011); serie per KPI/series; include i 12 quesiti del 1995.
+- `mart_serie_regione`: 1660 righe (83 elezioni-quesito × 20 regioni), 11 colonne; chiave `[data_elezione, regione, num_quesito]`; `not_null`: `[data_elezione, regione, num_quesito, elettori, votanti]`; null: nessuno; quote SI/NO e affluenza pesate; regioni canoniche già nel clean.
 - Caveat serie: il 2016 ha due elezioni (`2016-04-17` e `2016-12-04`): `data_elezione` è nel grano e va usato per distinguerle; una serie card su `anno` avrebbe due righe per il 2016.
-- Null nel clean: `codice_elettorale` 13599, `elettori_uomini` 112415, `num_quesito` 309, `comune` 5350, `schede_nulle` 206013, `schede_contestate` 206013, `votanti_uomini` 144688, `codice_istat` 13599, `codice_belfiore` 13599.
-- Componenti nullable della chiave: `mart_voti_quesito_comune`: `comune` 5144, `num_quesito` 103; clean: `comune` 5350, `num_quesito` 309. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.
+- Null nel clean: `codice_elettorale` 13599, `elettori_uomini` 112415, `comune` 5350, `schede_nulle` 206013, `schede_contestate` 206013, `votanti_uomini` 144688, `codice_istat` 13599, `codice_belfiore` 13599.
+- Componenti nullable della chiave: `mart_voti_quesito_comune`: `comune` 5144; clean: `comune` 5350. `num_quesito` è ora valorizzato su tutte le righe; l'unicità resta verificata.
 - `mart_trend` è multi-anno flat (`years` 1974-2026, `source_layer: clean`): una tabella unica 480 righe con PK `[regione, anno]` (prima veniva copiata in ogni partizione annuale).

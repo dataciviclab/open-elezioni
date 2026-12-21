@@ -6,6 +6,7 @@
 WITH per_unita AS (
     SELECT
         data_elezione,
+        anno,
         turno,
         regione,
         provincia,
@@ -17,10 +18,10 @@ WITH per_unita AS (
     WHERE elettori > 0
       AND comune IS NOT NULL
       AND turno IS NOT NULL
-    GROUP BY 1, 2, 3, 4, 5, 6
+    GROUP BY 1, 2, 3, 4, 5, 6, 7
 )
 SELECT
-    CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
+    anno,
     turno,
     SUM(elettori_unita) AS elettori,
     SUM(votanti_unita) AS votanti,

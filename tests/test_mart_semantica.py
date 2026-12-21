@@ -282,6 +282,7 @@ def test_mart_serie_comune_partecipazione(sql_path: Path, has_circoscrizione: bo
     """
     columns = [
         "data_elezione",
+        "anno",
         "regione",
         "provincia",
         "comune",
@@ -294,7 +295,7 @@ def test_mart_serie_comune_partecipazione(sql_path: Path, has_circoscrizione: bo
 
     def row(comune: str, elettori: str, votanti: str, codice: str, circ: str = "") -> str:
         base = (
-            f"(DATE '2024-04-21','Piemonte','Torino','{comune}',"
+            f"(DATE '2024-04-21',2024,'PIEMONTE','TORINO','{comune}',"
             f"{elettori},{votanti},'{codice}'"
         )
         return base + (f",'{circ}')" if has_circoscrizione else ")")
@@ -305,10 +306,10 @@ def test_mart_serie_comune_partecipazione(sql_path: Path, has_circoscrizione: bo
         values=(
             ",".join(
                 [
-                    row("Torino", "1000", "800", "001272", "NORD-OVEST"),
-                    row("Torino", "1000", "800", "001272", "NORD-OVEST"),
-                    row("Candiolo", "500", "400", "001050", "NORD-OVEST"),
-                    row("Potenza", "100", "NULL", "076063", "SUD"),
+                    row("TORINO", "1000", "800", "001272", "NORD-OVEST"),
+                    row("TORINO", "1000", "800", "001272", "NORD-OVEST"),
+                    row("CANDIOLO", "500", "400", "001050", "NORD-OVEST"),
+                    row("POTENZA", "100", "NULL", "076063", "SUD"),
                 ]
             )
         ),
@@ -375,7 +376,7 @@ def test_mart_serie_comune_dait_storico() -> None:
         columns=[
             "anno_snapshot",
             "codice_dait_completo",
-            "istat_codice_comune",
+            "codice_istat",
             "descrizione_comune",
             "sigla_provincia",
             "descrizione_regione",
@@ -386,9 +387,9 @@ def test_mart_serie_comune_dait_storico() -> None:
             "data_nascita",
         ],
         values=(
-            "(2025,'01001001','1272','TORINO','TO','PIEMONTE',850000,'Consigliere','LISTA','F',DATE '1980-07-01'),"
-            "(2025,'01001001','1272','TORINO','TO','PIEMONTE',850000,'Consigliere','LISTA','M',DATE '1990-01-01'),"
-            "(2025,'01001001','1272','TORINO','TO','PIEMONTE',850000,'Commissario Regionale','LISTA','M',DATE '1970-01-01')"
+            "(2025,'01001001','001272','TORINO','TO','PIEMONTE',850000,'Consigliere','LISTA','F',DATE '1980-07-01'),"
+            "(2025,'01001001','001272','TORINO','TO','PIEMONTE',850000,'Consigliere','LISTA','M',DATE '1990-01-01'),"
+            "(2025,'01001001','001272','TORINO','TO','PIEMONTE',850000,'Commissario Regionale','LISTA','M',DATE '1970-01-01')"
         ),
     )
 
@@ -408,12 +409,12 @@ def test_mart_serie_italia_comunali_dedup_per_comune() -> None:
     """Elettori/votanti comunali ripetuti per lista: MAX per comune, non SUM."""
     rows = run_mart(
         COMUNALI / "mart_serie_italia.sql",
-        columns=["data_elezione", "turno", "regione", "provincia", "comune", "elettori", "votanti"],
+        columns=["data_elezione", "anno", "turno", "regione", "provincia", "comune", "elettori", "votanti"],
         values=(
-            "(DATE '2024-06-09',1,'LOMBARDIA','MILANO','MILANO',1000,800),"
-            "(DATE '2024-06-09',1,'LOMBARDIA','MILANO','MILANO',1000,800),"
-            "(DATE '2024-06-09',1,'LOMBARDIA','MILANO','SESTO',500,400),"
-            "(DATE '2024-06-09',2,'LOMBARDIA','MILANO','MILANO',1000,700)"
+            "(DATE '2024-06-09',2024,1,'LOMBARDIA','MILANO','MILANO',1000,800),"
+            "(DATE '2024-06-09',2024,1,'LOMBARDIA','MILANO','MILANO',1000,800),"
+            "(DATE '2024-06-09',2024,1,'LOMBARDIA','MILANO','SESTO',500,400),"
+            "(DATE '2024-06-09',2024,2,'LOMBARDIA','MILANO','MILANO',1000,700)"
         ),
     )
     by_turno = {row["turno"]: row for row in rows}
@@ -426,19 +427,61 @@ def test_mart_serie_italia_comunali_dedup_per_comune() -> None:
 
 
 @pytest.mark.regression
+def test_clean_referendum_mappa_quesiti_1995_e_regioni(tmp_path: Path) -> None:
+    """Clean: A/D/E 1995 → 10/11/12, regione canonica, anno, occorrenza 1."""
+    con = duckdb.connect()
+    con.execute(
+        "CREATE OR REPLACE MACRO normalize_string(val) AS NULLIF(TRIM(val::VARCHAR), '')"
+    )
+    con.execute(
+        "CREATE OR REPLACE MACRO normalize_italian_integer(val) AS "
+        "TRY_CAST(REPLACE(REPLACE(TRIM(val::VARCHAR), '.', ''), ',', '.') AS BIGINT)"
+    )
+    support = tmp_path / "support.parquet"
+    con.execute(
+        f"COPY (SELECT NULL::VARCHAR AS codice_istat, NULL::VARCHAR AS codice_belfiore, "
+        f"NULL::VARCHAR AS codice_elettorale, NULL::VARCHAR AS comune_norm) "
+        f"TO '{support}' (FORMAT PARQUET)"
+    )
+    con.execute(
+        """
+        CREATE TABLE raw_input AS SELECT * FROM (VALUES
+        ('1995-06-11','Abruzzi','L''Aquila',NULL,'100','50','60','30','40','20',NULL,'1',NULL,'A'),
+        ('1995-06-11','Abruzzi','L''Aquila',NULL,'100','50','60','30','40','20',NULL,'1',NULL,'D'),
+        ('1995-06-11','Abruzzi','L''Aquila',NULL,'100','50','60','30','40','20',NULL,'1',NULL,'1')
+        ) AS t(data_elezione, regione, provincia, comune, elettori_uomini, elettori,
+               votanti_uomini, votanti, voti_si, voti_no, schede_nulle,
+               schede_bianche, schede_contestate, num_quesito)
+        """
+    )
+    sql = REFERENDUM.joinpath("clean.sql").read_text().replace(
+        "{support.sut_comuni.mart}", str(support)
+    )
+    rows = con.execute(sql).fetchdf()
+    by_code = {row["quesito_codice"]: row for _, row in rows.iterrows()}
+    assert set(by_code) == {"A", "D", "1"}
+    assert by_code["A"]["num_quesito"] == 10
+    assert by_code["D"]["num_quesito"] == 11
+    assert by_code["1"]["num_quesito"] == 1
+    assert set(rows["anno"]) == {1995}
+    assert set(rows["regione"]) == {"ABRUZZO"}
+    assert set(rows["occorrenza"]) == {1}
+
+
+@pytest.mark.regression
 def test_mart_ranking_candidato_dedup_liste_e_turno() -> None:
     """Il candidato su più liste non moltiplica i voti; solo turno 1."""
     rows = run_mart(
         COMUNALI / "mart_ranking_candidato.sql",
         columns=[
-            "data_elezione", "regione", "provincia", "comune", "turno",
+            "data_elezione", "anno", "regione", "provincia", "comune", "turno",
             "candidato", "lista", "voti_candidato", "voti_lista",
             "elettori", "votanti", "codice_istat",
         ],
         values=(
-            "(DATE '2019-05-26','LOMBARDIA','MILANO','MILANO',1,'ROSSI MARIO','LISTA A',500,100,1000,800,'015146'),"
-            "(DATE '2019-05-26','LOMBARDIA','MILANO','MILANO',1,'ROSSI MARIO','LISTA B',500,300,1000,800,'015146'),"
-            "(DATE '2019-05-26','LOMBARDIA','MILANO','MILANO',2,'BIANCHI ANNA','LISTA A',400,100,1000,700,'015146')"
+            "(DATE '2019-05-26',2019,'LOMBARDIA','MILANO','MILANO',1,'ROSSI MARIO','LISTA A',500,100,1000,800,'015146'),"
+            "(DATE '2019-05-26',2019,'LOMBARDIA','MILANO','MILANO',1,'ROSSI MARIO','LISTA B',500,300,1000,800,'015146'),"
+            "(DATE '2019-05-26',2019,'LOMBARDIA','MILANO','MILANO',2,'BIANCHI ANNA','LISTA A',400,100,1000,700,'015146')"
         ),
     )
     assert len(rows) == 1
@@ -456,14 +499,14 @@ def test_mart_serie_quesito_referendum_distingue_date() -> None:
     rows = run_mart(
         REFERENDUM / "mart_serie_quesito.sql",
         columns=[
-            "data_elezione", "num_quesito", "regione", "provincia", "comune",
+            "data_elezione", "anno", "num_quesito", "regione", "provincia", "comune",
             "elettori", "votanti", "voti_si", "voti_no",
         ],
         values=(
-            "(DATE '2016-04-17',1,'LAZIO','ROMA','ROMA',1000,600,300,250),"
-            "(DATE '2016-04-17',1,'LAZIO','VITERBO','VITERBO',500,300,150,120),"
-            "(DATE '2016-12-04',1,'LAZIO','ROMA','ROMA',1000,700,400,250),"
-            "(DATE '2016-12-04',NULL,'LAZIO','ROMA','ROMA',1000,700,400,250)"
+            "(DATE '2016-04-17',2016,1,'LAZIO','ROMA','ROMA',1000,600,300,250),"
+            "(DATE '2016-04-17',2016,1,'LAZIO','VITERBO','VITERBO',500,300,150,120),"
+            "(DATE '2016-12-04',2016,1,'LAZIO','ROMA','ROMA',1000,700,400,250),"
+            "(DATE '2016-12-04',2016,NULL,'LAZIO','ROMA','ROMA',1000,700,400,250)"
         ),
     )
     assert len(rows) == 2
@@ -481,12 +524,12 @@ def test_mart_serie_lista_provinciali_dedup_per_unita() -> None:
     """voti_lista ripetuto sui candidati della lista: MAX per unità, poi SUM."""
     rows = run_mart(
         PROVINCIALI / "mart_serie_lista.sql",
-        columns=["data_elezione", "turno", "lista", "regione", "provincia", "collegio", "comune", "voti_lista"],
+        columns=["data_elezione", "anno", "turno", "lista", "regione", "provincia", "collegio", "comune", "voti_lista"],
         values=(
-            "(DATE '2004-06-12',1,'FORZA ITALIA','PIEMONTE','TORINO','TORINO-1','TORINO',100),"
-            "(DATE '2004-06-12',1,'FORZA ITALIA','PIEMONTE','TORINO','TORINO-1','TORINO',100),"
-            "(DATE '2004-06-12',1,'FORZA ITALIA','PIEMONTE','TORINO','TORINO-2','TORINO',200),"
-            "(DATE '2004-06-12',1,'LISTA B','PIEMONTE','TORINO','TORINO-1','TORINO',300)"
+            "(DATE '2004-06-12',2004,1,'FORZA ITALIA','PIEMONTE','TORINO','TORINO-1','TORINO',100),"
+            "(DATE '2004-06-12',2004,1,'FORZA ITALIA','PIEMONTE','TORINO','TORINO-1','TORINO',100),"
+            "(DATE '2004-06-12',2004,1,'FORZA ITALIA','PIEMONTE','TORINO','TORINO-2','TORINO',200),"
+            "(DATE '2004-06-12',2004,1,'LISTA B','PIEMONTE','TORINO','TORINO-1','TORINO',300)"
         ),
     )
     by_lista = {row["lista"]: row for row in rows}
@@ -500,11 +543,11 @@ def test_mart_serie_regione_dait_locali_e_fasce_eta() -> None:
     """Dati locali: regione canonica dal codice DAIT e fasce di età al 31/12."""
     region_rows = run_mart(
         LOCALI / "mart_serie_regione.sql",
-        columns=["anno", "livello_ente", "codice_dait_completo", "descrizione_carica", "sesso", "data_nascita", "codice_regione"],
+        columns=["anno", "livello_ente", "codice_dait_completo", "descrizione_carica", "sesso", "data_nascita", "codice_regione", "regione"],
         values=(
-            "(2026,'comune','03001001','Sindaco','F',DATE '1980-07-01','03'),"
-            "(2026,'comune','03001002','Consigliere','M','1990-01-01'::DATE,'03'),"
-            "(2026,'provincia','03000000','Presidente','M',DATE '1970-01-01','03')"
+            "(2026,'comune','03001001','Sindaco','F',DATE '1980-07-01','03','LOMBARDIA'),"
+            "(2026,'comune','03001002','Consigliere','M','1990-01-01'::DATE,'03','LOMBARDIA'),"
+            "(2026,'provincia','03000000','Presidente','M',DATE '1970-01-01','03','LOMBARDIA')"
         ),
     )
     assert len(region_rows) == 1
@@ -535,9 +578,9 @@ def test_mart_serie_regione_dait_storico() -> None:
         STORICO / "mart_serie_regione.sql",
         columns=["anno_snapshot", "descrizione_carica", "descrizione_regione", "codice_dait_completo", "sesso", "data_nascita"],
         values=(
-            "(2025,'Consigliere','EMILIA ROMAGNA','08001001','F',DATE '1980-07-01'),"
-            "(2025,'Consigliere','EMILIA ROMAGNA','08001001','M',DATE '1990-01-01'),"
-            "(2025,'Commissario Regionale','EMILIA ROMAGNA','08001001','M',DATE '1970-01-01')"
+            "(2025,'Consigliere','EMILIA-ROMAGNA','08001001','F',DATE '1980-07-01'),"
+            "(2025,'Consigliere','EMILIA-ROMAGNA','08001001','M',DATE '1990-01-01'),"
+            "(2025,'Commissario Regionale','EMILIA-ROMAGNA','08001001','M',DATE '1970-01-01')"
         ),
     )
     assert len(rows) == 1
@@ -552,11 +595,11 @@ def test_mart_serie_camera_senato_dedup_per_comune() -> None:
     """Politiche: elettori_totali ripetuti per lista: MAX per comune."""
     rows = run_mart(
         POLITICHE / "mart_serie_camera_senato.sql",
-        columns=["data_elezione", "camera_senato", "circoscrizione", "comune", "elettori_totali", "votanti_totali"],
+        columns=["data_elezione", "anno", "camera_senato", "circoscrizione", "comune", "elettori_totali", "votanti_totali"],
         values=(
-            "(DATE '1948-04-18','C','CIRCO_A','COMUNE_A',1000,800),"
-            "(DATE '1948-04-18','C','CIRCO_A','COMUNE_A',1000,800),"
-            "(DATE '1948-04-18','C','CIRCO_A','COMUNE_B',500,400)"
+            "(DATE '1948-04-18',1948,'C','CIRCO_A','COMUNE_A',1000,800),"
+            "(DATE '1948-04-18',1948,'C','CIRCO_A','COMUNE_A',1000,800),"
+            "(DATE '1948-04-18',1948,'C','CIRCO_A','COMUNE_B',500,400)"
         ),
     )
     assert len(rows) == 1

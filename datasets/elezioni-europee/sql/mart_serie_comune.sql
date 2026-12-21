@@ -11,12 +11,12 @@
 -- mappa esplicita, non aggregare su `regione` senza normalizzare.
 WITH per_comune AS (
     SELECT
-        CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
-        UPPER(TRIM(regione)) AS regione,
-        UPPER(TRIM(comune)) AS comune,
+        anno,
+        regione,
+        comune,
         MAX(codice_istat) AS codice_istat,
-        MAX(UPPER(TRIM(provincia))) AS provincia,
-        MAX(UPPER(TRIM(circoscrizione))) AS circoscrizione,
+        MAX(provincia) AS provincia,
+        MAX(circoscrizione) AS circoscrizione,
         MAX(elettori) AS elettori,
         MAX(votanti) AS votanti
     FROM clean_input

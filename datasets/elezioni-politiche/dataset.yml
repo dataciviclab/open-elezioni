@@ -34,6 +34,7 @@ clean:
   sql: "sql/clean.sql"
   required_columns:
     - data_elezione
+    - anno
     - camera_senato
     - circoscrizione
     - provincia

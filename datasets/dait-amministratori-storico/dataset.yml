@@ -63,6 +63,7 @@ clean:
     - codice_dait_completo
     - sigla_provincia
     - istat_codice_comune
+    - codice_istat
     - popolazione_censita
     - maggioritario_proporzionale
     - descrizione_tempo_gestione

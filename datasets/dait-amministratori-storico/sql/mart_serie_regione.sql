@@ -5,10 +5,7 @@
 -- calcolate al 31/12 dell'anno di snapshot.
 SELECT
     anno_snapshot,
-    CASE
-        WHEN UPPER(TRIM(descrizione_regione)) = 'EMILIA ROMAGNA' THEN 'EMILIA-ROMAGNA'
-        ELSE UPPER(TRIM(descrizione_regione))
-    END AS regione,
+    descrizione_regione AS regione,
     COUNT(*) AS n_amministratori,
     COUNT(DISTINCT codice_dait_completo) AS n_comuni,
     ROUND(100.0 * SUM(CASE WHEN sesso = 'F' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 1) AS quota_femmine_pct,
@@ -17,8 +14,5 @@ FROM clean_input
 WHERE descrizione_carica IS NOT NULL
   AND descrizione_carica <> 'Commissario Regionale'
   AND descrizione_regione IS NOT NULL
-GROUP BY anno_snapshot, CASE
-        WHEN UPPER(TRIM(descrizione_regione)) = 'EMILIA ROMAGNA' THEN 'EMILIA-ROMAGNA'
-        ELSE UPPER(TRIM(descrizione_regione))
-    END
+GROUP BY anno_snapshot, descrizione_regione
 ORDER BY anno_snapshot, regione

@@ -1,10 +1,11 @@
 WITH base AS (
     SELECT
         TRY_CAST(data_elezione AS DATE) AS data_elezione,
-        normalize_string(camera_senato) AS camera_senato,
-        normalize_string(circoscrizione) AS circoscrizione,
-        normalize_string(provincia) AS provincia,
-        normalize_string(comune) AS comune,
+        CAST(EXTRACT(YEAR FROM TRY_CAST(data_elezione AS DATE)) AS INTEGER) AS anno,
+        UPPER(normalize_string(camera_senato)) AS camera_senato,
+        UPPER(normalize_string(circoscrizione)) AS circoscrizione,
+        UPPER(normalize_string(provincia)) AS provincia,
+        UPPER(normalize_string(comune)) AS comune,
         normalize_string(collegio_plurinominale) AS collegio_plurinominale,
         normalize_string(collegio_uninominale) AS collegio_uninominale,
         cast_bigint(elettori_totali) AS elettori_totali,

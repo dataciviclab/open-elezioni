@@ -102,7 +102,7 @@ DATAELEZIONE; CODTIPOELEZIONE; CIRC-REG; COLLPLURI; COLLUNINOM; COMUNE; ELETTORI
 
 ## Allineamento standard
 
-- Clean: 3784837 righe, 26 colonne; chiave `[data_elezione, camera_senato, circoscrizione, provincia, comune, collegio_plurinominale, collegio_uninominale, lista, descr_lista, cognome, nome, luogo_nascita, data_nascita, sesso, occorrenza]` unica; `not_null`: `[data_elezione, occorrenza]`; `min_rows`: 50000.
+- Clean: 3784837 righe, 27 colonne (`anno`, etichette geografiche/sesso maiuscoli); chiave `[data_elezione, camera_senato, circoscrizione, provincia, comune, collegio_plurinominale, collegio_uninominale, lista, descr_lista, cognome, nome, luogo_nascita, data_nascita, sesso, occorrenza]` unica; `not_null`: `[data_elezione, occorrenza]`; `min_rows`: 50000.
 - `mart_voti_elezioni_politiche`: 3647835 righe, 18 colonne; chiave `[data_elezione, camera_senato, circoscrizione, provincia, comune, lista, descr_lista]`; `codice_istat` è un attributo (MAX per gruppo), non fa parte del grano; `not_null`: `[data_elezione, camera_senato, circoscrizione, comune, lista]`; null: `affluenza_pct` 30, `codice_elettorale` 206339, `descr_lista` 3412976, `pct_lista_comune` 53, `schede_biache` 1657, `provincia` 1767478, `elettori_totali` 13, `codice_istat` 206339, `codice_belfiore` 206339.
 - `mart_voti_per_lista`: 1300 righe, 7 colonne; chiave `[anno, camera_senato, lista, descr_lista]`; `not_null`: `[anno, camera_senato, lista]`; null: `descr_lista` 1255.
 - `mart_candidati`: 172 righe, 13 colonne; chiave `[data_elezione, camera_senato, circoscrizione]`; `not_null`: `[data_elezione, camera_senato, circoscrizione]`; null: `eta_max` 28, `eta_media` 28, `eta_min` 28.
