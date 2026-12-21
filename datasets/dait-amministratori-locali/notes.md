@@ -58,7 +58,7 @@ I CSV della pagina open-data hanno schemi parzialmente diversi. Con `union_by_na
 - **mode: all obbligatorio**: con `mode: latest` il toolkit seleziona solo il file primary — per multi-source serve `mode: all`
 - **Niente clean.read.columns espliciti**: disattiverebbero `union_by_name` e romperebbero l'unione con schemi diversi
 - **Auto-inferenza tipi**: con union_by_name, DuckDB tipizza `popolazione` come BIGINT e le date come DATE — il clean.sql non deve rifare cast con NULLIF su stringhe
-- **Mart filtrate su comune**: le 3 mart sono `WHERE livello_ente='comune'` per preservare le metriche storiche; province/regioni analizzabili ad hoc sul clean
+- **Mart filtrate su comune**: le 4 mart sono `WHERE livello_ente='comune'` per preservare le metriche storiche; province/regioni analizzabili ad hoc sul clean
 - **Encoding**: attuali UTF-8; la serie storica 1986–2022 usa latin-1 in parte (gestire nel preprocess del dataset storico)
 
 ## Gap upstream (verificati 2026-10-09)
@@ -104,3 +104,11 @@ I buchi sotto sono nei file raw del DAIT, non nel nostro processing. Verificati 
 - `mart_profilo_livello`: 27 righe, 7 colonne; chiave `[livello_ente, descrizione_carica]`; `not_null`: `[livello_ente, descrizione_carica]`; null: `eta_media` 8.
 - Null nel clean: `luogo_nascita` 166, `codice_provincia` 866, `incarico` 119495, `data_elezione_max_carica` 126819, `professione` 39919, `popolazione_censita` 1852, `data_nascita` 147, `lista_appartenenza` 30196, `titolo_studio` 28339, `codice_istat` 1971, `codice_belfiore` 1971, `sesso` 147, `codice_elettorale` 1971, `codice_dait_completo` 1852, `sigla_provincia` 866, `codice_comune` 1852.
 - Componenti nullable della chiave: clean: `codice_dait_completo` 1852, `data_nascita` 147, `incarico` 119495, `lista_appartenenza` 30196. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.
+- `mart_comuni`: 7.880 righe, 13 colonne; chiave `[anno, codice_dait_completo]`; `not_null`: `[anno, codice_dait_completo, comune]`; null: `eta_media` 82, `codice_istat_comune` 10.
+
+## Mart comunale (2026-12-21)
+
+`mart_comuni`: un comune = `codice_dait_completo` (9 cifre, chiave univoca dello snapshot), con `codice_istat_comune` come attributo joinabile (NULL in 10 casi su 7.880). Metriche: `n_amministratori`, `n_cariche`, `n_liste`, `quota_femmine_pct`, `eta_media`, `popolazione_censita`.
+
+- La chiave è DAIT perché `codice_dait_completo` è sempre valorizzato a livello comune; `codice_istat_comune` deriva dal join sul codice elettorale nel support SUT (`SUBSTR(codice_elettorale, 2)`).
+- `eta_media` è NULL per 82 comuni (data di nascita mancante nella fonte).
