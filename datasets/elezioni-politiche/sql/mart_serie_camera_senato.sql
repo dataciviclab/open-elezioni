@@ -5,7 +5,7 @@
 -- comune (già nel perimetro del comune/circoscrizione) e poi si somma.
 WITH per_comune AS (
     SELECT
-        CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
+        anno,
         camera_senato,
         circoscrizione,
         comune,

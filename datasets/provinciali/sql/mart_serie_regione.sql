@@ -6,16 +6,9 @@
 WITH per_unita AS (
     SELECT
         data_elezione,
+        anno,
         turno,
-        CASE
-            WHEN regione IS NULL THEN NULL
-            WHEN UPPER(TRIM(regione)) = 'ABRUZZI' THEN 'ABRUZZO'
-            WHEN UPPER(TRIM(regione)) LIKE 'EMILIA%' THEN 'EMILIA-ROMAGNA'
-            WHEN UPPER(TRIM(regione)) LIKE 'FRIULI%' THEN 'FRIULI-VENEZIA GIULIA'
-            WHEN UPPER(TRIM(regione)) LIKE 'TRENTINO%' THEN 'TRENTINO-ALTO ADIGE'
-            WHEN UPPER(TRIM(regione)) LIKE 'VALLE D%AOS%' THEN 'VALLE D''AOSTA'
-            ELSE UPPER(TRIM(regione))
-        END AS regione,
+        regione,
         provincia,
         collegio,
         comune,
@@ -26,10 +19,10 @@ WITH per_unita AS (
       AND comune IS NOT NULL
       AND regione IS NOT NULL
       AND turno IS NOT NULL
-    GROUP BY 1, 2, 3, 4, 5, 6
+    GROUP BY 1, 2, 3, 4, 5, 6, 7
 )
 SELECT
-    CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
+    anno,
     regione,
     turno,
     SUM(elettori_unita) AS elettori,

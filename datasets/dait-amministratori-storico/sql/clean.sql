@@ -11,7 +11,10 @@ WITH final AS (
 SELECT
     cast_int(anno_snapshot)                                 AS anno_snapshot,
     normalize_string(codice_regione)                             AS codice_regione,
-    normalize_string(descrizione_regione)                        AS descrizione_regione,
+    CASE
+        WHEN UPPER(normalize_string(descrizione_regione)) = 'EMILIA ROMAGNA' THEN 'EMILIA-ROMAGNA'
+        ELSE UPPER(normalize_string(descrizione_regione))
+    END                                                         AS descrizione_regione,
     normalize_string(codice_provincia)                           AS codice_provincia,
     normalize_string(descrizione_provincia)                      AS descrizione_provincia,
     normalize_string(codice_comune)                              AS codice_comune,
@@ -19,7 +22,8 @@ SELECT
     normalize_string(codice_regione || codice_provincia || codice_comune)
                                                             AS codice_dait_completo,
     normalize_string(sigla_provincia)                            AS sigla_provincia,
-    normalize_string(istat_codice_comune)                        AS istat_codice_comune,
+    pad_code(istat_codice_comune, 6)                             AS istat_codice_comune,
+    pad_code(istat_codice_comune, 6)                             AS codice_istat,
     -- Auto-detect DuckDB tipizza i numerici (BIGINT) e le date (DATE);
     -- i vuoti diventano NULL nativamente — non serve NULLIF su stringhe.
     cast_int(popolazione_censita)                          AS popolazione_censita,

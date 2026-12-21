@@ -6,7 +6,7 @@
 
 ## Struttura
 
-- Clean: 393441 righe, 19 colonne (`data_elezione`, `regione`, `provincia`, `collegio`, `comune`, `turno`, `candidato`, `lista`, `voti_candidato`, `voti_lista`, `elettori`, `elettori_maschi`, `votanti`, `votanti_maschi`, `schede_bianche`, `codice_istat`, `codice_belfiore`, `codice_elettorale`, `match_sut`).
+- Clean: 393441 righe, 20 colonne (`data_elezione`, `anno`, `regione`, `provincia`, `collegio`, `comune`, `turno`, `candidato`, `lista`, `voti_candidato`, `voti_lista`, `elettori`, `elettori_maschi`, `votanti`, `votanti_maschi`, `schede_bianche`, `codice_istat`, `codice_belfiore`, `codice_elettorale`, `match_sut`; etichette geografiche canoniche/maiuscole).
 - Mart: `mart_voti_lista_collegio` (320462 righe, 17 colonne) + serie aggregate per le schede DE: `mart_serie_italia`, `mart_serie_regione`, `mart_serie_provincia`, `mart_serie_lista`.
 
 ## Grano e chiave

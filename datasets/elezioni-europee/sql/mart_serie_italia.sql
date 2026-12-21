@@ -4,7 +4,7 @@
 -- stessa regola di `mart_partecipazione`.
 WITH per_comune AS (
     SELECT
-        CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
+        anno,
         circoscrizione,
         comune,
         MAX(elettori) AS elettori_comune,

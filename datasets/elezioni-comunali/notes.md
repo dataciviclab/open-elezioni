@@ -58,7 +58,7 @@ UTF-8 con BOM o ISO-8859-1, delimitatore punto e virgola.
 
 ## Allineamento standard
 
-- Clean: 326096 righe, 20 colonne; chiave `[data_elezione, regione, provincia, comune, turno, candidato, lista, occorrenza]` unica; `not_null`: `[data_elezione, occorrenza]`; `min_rows`: 100.
+- Clean: 326096 righe, 21 colonne (`anno`, regione canonica, etichette geografiche maiuscole); 42 righe con comune/regione NULL rimangono nel clean (dati 2015-11-15 non localizzabili) e sono escluse dai mart; chiave `[data_elezione, regione, provincia, comune, turno, candidato, lista, occorrenza]` unica; `not_null`: `[data_elezione, occorrenza]`; `min_rows`: 100.
 - `mart_voti_lista_comune`: 322573 righe, 14 colonne; chiave `[data_elezione, regione, provincia, comune, turno, candidato, lista]`; `codice_istat` è un attributo (MAX per gruppo), non fa parte del grano; `not_null`: `[data_elezione]`; null: `provincia` 41, `comune` 41, `turno` 124196, `regione` 41, `lista` 1, `candidato` 124190, `codice_istat` 9757.
 - `mart_serie_italia`: 66 righe, 6 colonne; chiave `[anno, turno]`; `not_null`: `[anno, turno, elettori, votanti]`; null: nessuno. Dedup MAX elettori/votanti per singola elezione × comune; `anno` aggrega tutte le tornate comunali dell'anno.
 - `mart_serie_regione`: 1011 righe, 7 colonne; chiave `[anno, regione, turno]`; `not_null`: `[anno, regione, turno, elettori, votanti]`; null: nessuno; regioni canoniche (20).

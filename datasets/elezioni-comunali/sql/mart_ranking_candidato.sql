@@ -7,16 +7,10 @@
 WITH per_candidato AS (
     SELECT
         data_elezione,
-        CASE
-            WHEN UPPER(TRIM(regione)) = 'ABRUZZI' THEN 'ABRUZZO'
-            WHEN UPPER(TRIM(regione)) LIKE 'EMILIA%' THEN 'EMILIA-ROMAGNA'
-            WHEN UPPER(TRIM(regione)) LIKE 'FRIULI%' THEN 'FRIULI-VENEZIA GIULIA'
-            WHEN UPPER(TRIM(regione)) LIKE 'TRENTINO%' THEN 'TRENTINO-ALTO ADIGE'
-            WHEN UPPER(TRIM(regione)) LIKE 'VALLE D%AOS%' THEN 'VALLE D''AOSTA'
-            ELSE UPPER(TRIM(regione))
-        END AS regione,
-        UPPER(TRIM(provincia)) AS provincia,
-        UPPER(TRIM(comune)) AS comune,
+        anno,
+        regione,
+        provincia,
+        comune,
         UPPER(TRIM(candidato)) AS candidato,
         ARG_MAX(UPPER(TRIM(lista)), COALESCE(voti_lista, 0)) AS lista,
         MAX(COALESCE(voti_candidato, 0)) AS voti_candidato,
@@ -27,10 +21,10 @@ WITH per_candidato AS (
     WHERE turno = 1
       AND candidato IS NOT NULL
       AND comune IS NOT NULL
-    GROUP BY 1, 2, 3, 4, 5
+    GROUP BY 1, 2, 3, 4, 5, 6
 )
 SELECT
-    CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
+    anno,
     data_elezione,
     regione,
     provincia,

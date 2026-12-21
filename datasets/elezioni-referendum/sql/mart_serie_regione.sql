@@ -3,19 +3,12 @@
 -- Grano: data_elezione × regione (canonica) × num_quesito. Dedup per unità
 -- locale (comune, o provincia pre-2011) prima di sommare; quote SI/NO e
 -- affluenza sono rapporti pesati, non medie di percentuali.
--- Le varianti storiche dei nomi regione (abbreviazioni incluse) sono ricondotte
--- alla nomenclatura canonica.
+-- Le etichette regionali sono canoniche gia' nel clean.
 WITH per_unita AS (
     SELECT
         data_elezione,
-        CASE
-            WHEN UPPER(TRIM(regione)) = 'ABRUZZI' THEN 'ABRUZZO'
-            WHEN UPPER(TRIM(regione)) LIKE 'EMILIA%' THEN 'EMILIA-ROMAGNA'
-            WHEN UPPER(TRIM(regione)) LIKE 'FRIULI%' THEN 'FRIULI-VENEZIA GIULIA'
-            WHEN UPPER(TRIM(regione)) LIKE 'TRENTINO%' THEN 'TRENTINO-ALTO ADIGE'
-            WHEN UPPER(TRIM(regione)) LIKE 'VALLE D%AOS%' THEN 'VALLE D''AOSTA'
-            ELSE UPPER(TRIM(regione))
-        END AS regione,
+        anno,
+        regione,
         num_quesito,
         provincia,
         comune,
@@ -26,10 +19,10 @@ WITH per_unita AS (
     FROM clean_input
     WHERE num_quesito IS NOT NULL
       AND regione IS NOT NULL
-    GROUP BY 1, 2, 3, 4, 5
+    GROUP BY 1, 2, 3, 4, 5, 6
 )
 SELECT
-    CAST(EXTRACT(YEAR FROM data_elezione) AS INTEGER) AS anno,
+    MAX(anno) AS anno,
     data_elezione,
     regione,
     num_quesito,

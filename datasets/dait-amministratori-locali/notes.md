@@ -97,12 +97,12 @@ I buchi sotto sono nei file raw del DAIT, non nel nostro processing. Verificati 
 
 ## Allineamento standard
 
-- Clean: 127805 righe, 27 colonne; chiave `[anno, livello_ente, codice_dait_completo, cognome, nome, data_nascita, descrizione_carica, incarico, data_elezione, data_entrata_in_carica, lista_appartenenza, occorrenza]` unica; `not_null`: `[anno, livello_ente, descrizione_carica, occorrenza]`; `min_rows`: 125000.
+- Clean: 127805 righe, 28 colonne (aggiunta `regione` canonica dal codice DAIT); chiave `[anno, livello_ente, codice_dait_completo, cognome, nome, data_nascita, descrizione_carica, incarico, data_elezione, data_entrata_in_carica, lista_appartenenza, occorrenza]` unica; `not_null`: `[anno, livello_ente, descrizione_carica, occorrenza]`; `min_rows`: 125000.
 - `mart_profilo_carica`: 14 righe, 7 colonne; chiave `[anno, descrizione_carica]`; `not_null`: `[anno, descrizione_carica]`; null: `eta_media` 6.
 - `mart_profilo_demografico`: 16 righe, 9 colonne; chiave `[anno, descrizione_carica, sesso]`; `not_null`: `[anno, descrizione_carica, sesso]`; null: nessuno.
 - `mart_territorio`: 137 righe, 8 colonne; chiave `[anno, codice_regione, descrizione_carica]`; `not_null`: `[anno, codice_regione, regione, descrizione_carica]`; null: `eta_media` 29; `regione` è l'etichetta canonica (codice DAIT 01-20).
 - `mart_profilo_livello`: 27 righe, 8 colonne; chiave `[anno, livello_ente, descrizione_carica]`; `not_null`: `[anno, livello_ente, descrizione_carica]`; null: `eta_media` 8.
-- `mart_serie_regione`: 20 righe, 7 colonne; chiave `[anno, codice_regione_dait]`; `not_null`: `[anno, codice_regione_dait, regione, n_amministratori]`; null: nessuno; 20 regioni canoniche.
+- `mart_serie_regione`: 20 righe, 7 colonne; chiave `[anno, codice_regione_dait]`; `not_null`: `[anno, codice_regione_dait, regione, n_amministratori]`; null: nessuno; regioni canoniche da clean.
 - `mart_composizione_fascia_eta`: 8 righe (4 fasce × 2 sessi), 4 colonne; chiave `[anno, fascia_eta, sesso]`; `not_null`: tutte; null: nessuno; fasce `under_30`, `30_49`, `50_64`, `over_65`.
 - Null nel clean: `luogo_nascita` 166, `codice_provincia` 866, `incarico` 119495, `data_elezione_max_carica` 126819, `professione` 39919, `popolazione_censita` 1852, `data_nascita` 147, `lista_appartenenza` 30196, `titolo_studio` 28339, `codice_istat` 1971, `codice_belfiore` 1971, `sesso` 147, `codice_elettorale` 1971, `codice_dait_completo` 1852, `sigla_provincia` 866, `codice_comune` 1852.
 - Componenti nullable della chiave: clean: `codice_dait_completo` 1852, `data_nascita` 147, `incarico` 119495, `lista_appartenenza` 30196. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.
@@ -112,6 +112,6 @@ I buchi sotto sono nei file raw del DAIT, non nel nostro processing. Verificati 
 
 `mart_serie_comune`: un comune = `codice_dait_completo` (9 cifre, chiave univoca dello snapshot), con `codice_istat` come attributo joinabile (NULL in 10 casi su 7.880). Metriche: `n_amministratori`, `n_cariche`, `n_liste`, `quota_femmine_pct`, `eta_media`, `popolazione_censita`.
 
-- La chiave è DAIT perché `codice_dait_completo` è sempre valorizzato a livello comune; `codice_istat` deriva dal join sul codice elettorale nel support SUT (`SUBSTR(codice_elettorale, 2)`).
+- La chiave è DAIT perché `codice_dait_completo` è sempre valorizzato a livello comune; `codice_istat` deriva dal join sul codice elettorale nel support SUT (`SUBSTR(codice_elettorale, 2)`). `regione` canonica (codice DAIT 01-20) e ora nel clean.
 - `eta_media` è calcolata al 31/12 dell'anno di snapshot (`MAKE_DATE(anno, 12, 31)`), come in `dait_amministratori_storico`; è NULL per 82 comuni (data di nascita mancante nella fonte).
 - Per le schede DE: `mart_profilo_carica` e `mart_profilo_demografico` hanno `anno` per composizione/ranking; `mart_serie_regione` per mappa/ranking regionale; `mart_composizione_fascia_eta` per la composizione per fascia d'età. Attenzione: la snapshot è dell'anno corrente 2026 e `build_cards` esclude di default l'anno in corso (`last_complete_year`): una scheda con `x: anno` su questi mart va coordinata con DE.

@@ -8,7 +8,7 @@
 SELECT
     anno_snapshot,
     codice_dait_completo,
-    MAX(LPAD(istat_codice_comune, 6, '0')) AS codice_istat,
+    MAX(codice_istat) AS codice_istat,
     MAX(descrizione_comune) AS comune,
     MAX(sigla_provincia) AS sigla_provincia,
     MAX(descrizione_regione) AS regione,
