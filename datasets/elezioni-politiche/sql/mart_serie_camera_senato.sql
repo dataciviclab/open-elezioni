@@ -3,6 +3,9 @@
 -- Grano: anno × camera_senato. `elettori_totali` e `votanti_totali` sono
 -- ripetuti su ogni riga lista dello stesso comune: si prende il MAX per
 -- comune (già nel perimetro del comune/circoscrizione) e poi si somma.
+-- I comuni si contano sulla chiave circoscrizione|comune: omonimi in
+-- circoscrizioni diverse sono comuni distinti (coincide con la somma di
+-- `mart_serie_circoscrizione`).
 WITH per_comune AS (
     SELECT
         anno,
@@ -24,7 +27,7 @@ SELECT
     SUM(elettori_comune) AS elettori,
     SUM(votanti_comune) AS votanti,
     ROUND(100.0 * SUM(votanti_comune) / NULLIF(SUM(elettori_comune), 0), 2) AS affluenza_pct,
-    COUNT(DISTINCT comune) AS comuni,
+    COUNT(DISTINCT COALESCE(circoscrizione, '') || '|' || comune) AS comuni,
     COUNT(DISTINCT circoscrizione) AS circoscrizioni
 FROM per_comune
 GROUP BY anno, camera_senato
