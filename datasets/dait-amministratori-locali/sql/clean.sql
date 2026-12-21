@@ -91,5 +91,8 @@ SELECT
     sut.codice_istat IS NOT NULL AS match_sut
 FROM base
 LEFT JOIN sut ON SUBSTR(sut.codice_elettorale, 2) = base.codice_dait_completo
+),
+dedup AS (
+    SELECT DISTINCT * FROM final
 )
-SELECT *, ROW_NUMBER() OVER (PARTITION BY anno, livello_ente, codice_dait_completo, cognome, nome, data_nascita, descrizione_carica, incarico, data_elezione, data_entrata_in_carica, lista_appartenenza) AS occorrenza FROM final;
+SELECT *, ROW_NUMBER() OVER (PARTITION BY anno, livello_ente, codice_dait_completo, cognome, nome, data_nascita, descrizione_carica, incarico, data_elezione, data_entrata_in_carica, lista_appartenenza) AS occorrenza FROM dedup;

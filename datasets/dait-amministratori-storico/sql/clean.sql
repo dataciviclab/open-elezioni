@@ -53,5 +53,8 @@ SELECT
     normalize_string(titolo_studio)                              AS titolo_studio,
     normalize_string(professione)                                AS professione
 FROM raw_input
+),
+dedup AS (
+    SELECT DISTINCT * FROM final
 )
-SELECT *, ROW_NUMBER() OVER (PARTITION BY anno_snapshot, codice_dait_completo, cognome, nome, data_nascita, livello_carica, descrizione_carica, incarico, data_elezione, data_inizio_carica, data_cessazione, lista_appartenenza) AS occorrenza FROM final;
+SELECT *, ROW_NUMBER() OVER (PARTITION BY anno_snapshot, codice_dait_completo, cognome, nome, data_nascita, livello_carica, descrizione_carica, incarico, data_elezione, data_inizio_carica, data_cessazione, lista_appartenenza) AS occorrenza FROM dedup;

@@ -46,6 +46,7 @@ clean:
     - schede_contestate
     - num_quesito
     - quesito_codice
+    - descrizione_quesito
     - codice_istat
     - codice_belfiore
     - codice_elettorale
@@ -101,7 +102,7 @@ mart:
           - anno
         min_rows: 10
       mart_serie_quesito:
-        required_columns: [anno, data_elezione, num_quesito, elettori, votanti, voti_si, voti_no, affluenza_pct, pct_si, pct_no]
+        required_columns: [anno, data_elezione, num_quesito, descrizione_quesito, elettori, votanti, voti_si, voti_no, affluenza_pct, pct_si, pct_no]
         primary_key: [data_elezione, num_quesito]
         not_null: [data_elezione, num_quesito, elettori, votanti]
         min_rows: 20
