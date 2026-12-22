@@ -14,6 +14,10 @@ on:
         description: "Uno o più slug separati da virgola (o path del dataset.yml). Vuoto = tutti. Vedi ADR-002."
         required: false
         default: ""
+      years:
+        description: "Anni per il run: vuoto = default; 'latest' = ultimo anno configurato; oppure lista (es. 2026,2025)."
+        required: false
+        default: ""
 
 concurrency:
   group: open-elezioni-pipeline-${{ github.event.pull_request.number || github.ref || 'schedule' }}
@@ -27,8 +31,9 @@ jobs:
       repo-slug: "open-elezioni"
       run-command: "make run-all"
       detect-paths: "datasets support"
-      run-batch-command: "toolkit run --batch batch.txt"
+      run-batch-command: "make run-batch"
       datasets: ${{ inputs.datasets }}
+      years: ${{ inputs.years }}
       extra-env: "TOOLKIT_ALLOW_SCRIPT_SOURCE=1"
     permissions:
       contents: write

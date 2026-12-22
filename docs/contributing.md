@@ -33,9 +33,11 @@ file dichiarati, path, tabelle mart e struttura minima della config.
 Per uno smoke test end-to-end (preflight + run di tutti i dataset):
 
 ```sh
-make check   # valida i dataset.yml senza eseguire
+make check   # valida i dataset.yml senza eseguire (preflight aggregato)
 make seeds   # esegue i support dataset
-make run     # esegue tutti i dataset (RAW → CLEAN → MART)
+make run     # batch di tutti i dataset (RAW → CLEAN → MART)
+make run-all # seeds + run
+make run-all YEARS=latest   # solo ultimo anno configurato
 ```
 
 Se il run fallisce per un problema del motore, apri il bug nel repo `toolkit`.
@@ -74,7 +76,9 @@ passo manuale per pubblicare: basta far passare `make run` in CI.
 ```sh
 make check      # preflight su tutti i dataset (senza eseguire)
 make seeds      # esegue i support dataset
-make run        # esegue tutti i dataset (RAW → CLEAN → MART)
+make run        # batch di tutti i dataset (RAW → CLEAN → MART)
+make run-all    # seeds + run
+make run-all YEARS=latest   # solo ultimo anno configurato (una lista esplicita vale per tutto il batch)
 ```
 
 Per dataset singolo:
