@@ -12,9 +12,13 @@ Questo è un **template** per i dataset repo del Lab. Per creare un nuovo datase
 ## Comandi
 
 ```bash
-make check       # validazione config (preflight)
-make run         # esegui tutti i dataset
-make seeds       # esegui support datasets (prima dei principali)
+make check       # validazione config (preflight aggregato)
+make run         # batch di tutti i dataset
+make run-all     # seeds + batch dataset
+make run-all YEARS=latest   # solo ultimo anno configurato (o lista: YEARS=2026,2025)
+make run-raw|run-clean|run-mart  # un solo layer (input in locale)
+make run/<slug>  # un solo dataset (es. run/elezioni-comunali)
+make seeds       # support datasets (prima dei principali)
 make clean       # pulisci output
 ```
 
