@@ -3,7 +3,7 @@ schema_version: 1
 
 dataset:
   name: "sut_codici_comuni"
-  source_id: "dait_sut"
+  source_id: "dait"
   tags: [support, territorio, comuni, codici, istat]
   category: support
   description: "Codici ISTAT, elettorali e Belfiore dei comuni italiani (SUT/DAIT)."

@@ -3,7 +3,7 @@ schema_version: 1
 
 dataset:
   name: "sut_collegi_senato_comuni"
-  source_id: "dait_sut"
+  source_id: "dait"
   tags: [support, territorio, collegi, senato, elezioni]
   category: support
   description: "Mapping comune -> collegio plurinominale/uninominale Senato (SUT/DAIT)."
