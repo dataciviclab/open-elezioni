@@ -8,8 +8,10 @@ PYTHON ?= python
 export TOOLKIT_ALLOW_SCRIPT_SOURCE := 1
 
 # Selezione anni: vuoto = tutti gli anni configurati;
-# "latest" = ultimo anno configurato per ogni dataset; oppure lista
-# esplicita comma-separated (es. 2026,2025).
+# "latest" = ultimo anno configurato per ogni dataset (unico esempio valido
+# per il batch completo); una lista esplicita vale per tutte le config del
+# batch e ogni anno deve esistere in ciascuna (per anni diversi per dataset:
+# `make run/<slug> YEARS=...`).
 # In CI arriva dal reusable (input `years` -> DCL_PIPELINE_YEARS).
 YEARS ?= $(DCL_PIPELINE_YEARS)
 STEP ?= all
@@ -132,4 +134,4 @@ help:
 	@echo "  make registry | registry-write   catalogo artifact"
 	@echo "  make clean | clean-runs          pulizia output / run record"
 	@echo ""
-	@echo "Variabili: YEARS=latest|2026,2025  STEP=all|raw|clean|mart (run-batch)"
+	@echo "Variabili: YEARS=latest (oppure lista valida per tutto il batch)  STEP=all|raw|clean|mart (run-batch)"

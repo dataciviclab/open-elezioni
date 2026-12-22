@@ -78,7 +78,7 @@ make check      # preflight su tutti i dataset (senza eseguire)
 make seeds      # esegue i support dataset
 make run        # batch di tutti i dataset (RAW → CLEAN → MART)
 make run-all    # seeds + run
-make run-all YEARS=latest   # solo ultimo anno configurato (o lista)
+make run-all YEARS=latest   # solo ultimo anno configurato (una lista esplicita vale per tutto il batch)
 ```
 
 Per dataset singolo:
