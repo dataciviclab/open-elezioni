@@ -3,7 +3,7 @@ schema_version: 1
 
 dataset:
   name: "sut_comuni_bridge"
-  source_id: "dait_sut"
+  source_id: "dait"
   tags: [support, territorio, comuni, codici, istat, bridge]
   category: support
   description: "Bridge comuni: codici ISTAT/Belfiore/elettorale + regione/provincia normalizzate (SUT)."

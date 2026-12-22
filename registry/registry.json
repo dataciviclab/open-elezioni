@@ -1287,7 +1287,7 @@
       "slug": "sut_codici_comuni",
       "name": "Sut Codici Comuni",
       "description": "Codici ISTAT, elettorali e Belfiore dei comuni italiani (SUT/DAIT).",
-      "source_id": "dait_sut",
+      "source_id": "dait",
       "tags": [
         "support",
         "territorio",
@@ -1351,7 +1351,7 @@
       "slug": "sut_collegi_camera_comuni",
       "name": "Sut Collegi Camera Comuni",
       "description": "Mapping comune -> collegio plurinominale/uninominale Camera (SUT/DAIT).",
-      "source_id": "dait_sut",
+      "source_id": "dait",
       "tags": [
         "support",
         "territorio",
@@ -1419,7 +1419,7 @@
       "slug": "sut_collegi_senato_comuni",
       "name": "Sut Collegi Senato Comuni",
       "description": "Mapping comune -> collegio plurinominale/uninominale Senato (SUT/DAIT).",
-      "source_id": "dait_sut",
+      "source_id": "dait",
       "tags": [
         "support",
         "territorio",
@@ -1487,7 +1487,7 @@
       "slug": "sut_comuni_bridge",
       "name": "Sut Comuni Bridge",
       "description": "Bridge comuni: codici ISTAT/Belfiore/elettorale + regione/provincia normalizzate (SUT).",
-      "source_id": "dait_sut",
+      "source_id": "dait",
       "tags": [
         "support",
         "territorio",

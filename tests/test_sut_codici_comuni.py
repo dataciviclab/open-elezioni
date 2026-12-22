@@ -47,7 +47,7 @@ def test_dataset_config_ha_le_chiavi_attese() -> None:
 
     cfg = yaml.safe_load((DATASET / "dataset.yml").read_text(encoding="utf-8"))
 
-    assert cfg["dataset"]["source_id"] == "dait_sut"
+    assert cfg["dataset"]["source_id"] == "dait"
     assert cfg["clean"]["required_columns"] == [
         "nr",
         "comune",
