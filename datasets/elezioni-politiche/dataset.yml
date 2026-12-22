@@ -34,6 +34,7 @@ clean:
   sql: "sql/clean.sql"
   required_columns:
     - data_elezione
+    - anno
     - camera_senato
     - circoscrizione
     - provincia
@@ -83,8 +84,14 @@ mart:
       sql: "sql/mart_candidati.sql"
     - name: "mart_trend"
       sql: "sql/mart_trend.sql"
+    - name: "mart_serie_camera_senato"
+      sql: "sql/mart_serie_camera_senato.sql"
+    - name: "mart_serie_circoscrizione"
+      sql: "sql/mart_serie_circoscrizione.sql"
   required_tables:
     - "mart_voti_elezioni_politiche"
+    - "mart_serie_camera_senato"
+    - "mart_serie_circoscrizione"
   validate:
     table_rules:
       mart_voti_elezioni_politiche:
@@ -120,6 +127,16 @@ mart:
           - anno
           - camera_senato
           - circoscrizione
+        min_rows: 100
+      mart_serie_camera_senato:
+        required_columns: [anno, camera_senato, elettori, votanti, affluenza_pct, comuni, circoscrizioni]
+        primary_key: [anno, camera_senato]
+        not_null: [anno, camera_senato, elettori, votanti]
+        min_rows: 20
+      mart_serie_circoscrizione:
+        required_columns: [anno, camera_senato, circoscrizione, elettori, votanti, affluenza_pct, comuni]
+        primary_key: [anno, camera_senato, circoscrizione]
+        not_null: [anno, camera_senato, circoscrizione, elettori, votanti]
         min_rows: 100
 
 validation:

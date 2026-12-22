@@ -7,8 +7,11 @@ datasets/elezioni-regionali/
 ├── dataset.yml        # script source multi-anno
 ├── preprocess.py      # download, unzip, normalizza
 ├── sql/
-│   ├── clean.sql      # schema unificato 12 colonne
-│   └── mart.sql       # aggregazione lista × comune
+│   ├── clean.sql                        # schema unificato 17 colonne
+│   ├── mart_partecipazione.sql          # anno × regione
+│   ├── mart_serie_comune.sql            # anno × regione × comune (serie)
+│   ├── mart_serie_italia.sql            # anno (serie nazionale)
+│   └── mart_voti_per_lista.sql          # anno × lista
 ├── README.md
 └── notes.md
 ```
@@ -129,6 +132,14 @@ TOOLKIT_ALLOW_SCRIPT_SOURCE=1 toolkit run -c datasets/elezioni-regionali/dataset
 | 2025 | 31.851 |
 | **Totale** | **~1,01 M** |
 
+## Mart comunale (2026-12-21)
+
+`mart_serie_comune`: anno × regione × comune, **78.275 righe** (1970-2025), colonne `provincia`, `codice_istat` (VARCHAR 6, nullable), `elettori`, `votanti`, `affluenza_pct`. Riusa la deduplica `MAX(elettori/votanti)` del mart regionale: i totali per anno coincidono con `mart_partecipazione` (verificato su tutti gli anni). Etichette `regione`/`comune`/`provincia` normalizzate in maiuscolo nel clean.
+
+- `codice_istat` è NULL per 3.107 righe (3,97%). Il join del clean è per **nome** (`UPPER(TRIM(comune)) = sut.comune_norm`), non per codice: il bridge SUT ha solo i comuni attuali e per gli omonimi restituisce NULL di proposito. Dei gruppi nulli: 68 sono omonimi, i restanti sono soprattutto comuni soppressi/fusi (es. Abetone → Abetone Cutigliano, Acquarica del Capo → Presicce-Acquarica, Alano di Piave → Setteville) che oggi non esistono nel SUT.
+- 2 gruppi storici (Cortenova 1995 e 2000) hanno due province nello stesso anno: la chiave regione × comune li unisce e `provincia` prende il MAX. `provincia` è NULL in 2.700 righe (la fonte non la valorizza in alcuni anni).
+- `affluenza_pct` è calcolata per comune, non è una media di percentuali; è NULL per Potenza 2024 (votanti non valorizzati dalla fonte).
+
 ## Cross-repo
 
 Issue: https://github.com/DataCivicLab/dataset-incubator/issues/588
@@ -137,8 +148,9 @@ Fonte SO: `eligendo` (radar-only)
 
 ## Allineamento standard
 
-- Clean: 1009965 righe, 16 colonne; chiave `[data_elezione, regione, circoscrizione, provincia, comune, candidato, lista]` unica; `not_null`: `[data_elezione]`; `min_rows`: 100.
+- Clean: 1009965 righe, 17 colonne (`anno` e etichette geografiche canoniche/maiuscole); chiave `[data_elezione, regione, circoscrizione, provincia, comune, candidato, lista]` unica; `not_null`: `[data_elezione]`; `min_rows`: 100.
 - `mart_partecipazione`: 173 righe, 6 colonne; chiave `[anno, regione]`; `not_null`: `[anno, regione, elettori, votanti]`; null: nessuno.
 - `mart_voti_per_lista`: 918 righe, 4 colonne; chiave `[anno, lista]`; `not_null`: `[anno, lista, tot_voti_lista]`; null: nessuno.
+- `mart_serie_italia`: 22 righe, 6 colonne; chiave `[anno]`; `not_null`: `[anno, elettori, votanti]`; null: nessuno. Serie nazionale (somma dei comuni deduplicati con MAX; `regioni`/`comuni` di supporto): `comuni` = COUNT(DISTINCT regione|comune), omonimi in regioni diverse distinti; coincide con la somma di `mart_partecipazione` (es. 1970: 6.683 comuni).
 - Null nel clean: `voti_lista` 1139, `codice_elettorale` 36833, `provincia` 42277, `lista` 1948, `voti_candidato` 345482, `schede_bianche` 353, `candidato` 344901, `codice_istat` 36833, `codice_belfiore` 36833, `circoscrizione` 829076.
 - Componenti nullable della chiave: clean: `circoscrizione` 829076, `provincia` 42277, `candidato` 344901, `lista` 1948. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.

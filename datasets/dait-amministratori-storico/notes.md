@@ -75,17 +75,26 @@
 - I file annuali dello storico mostrano classificazione provinciale sarda **non allineata alle riforme**: nel 2020 le province erano CA/NU/OR/SS/SU (corretto post-2016), ma nel 2025 sono tornate CA/CI/NU/OG/OR/OT/SS/VS (pre-2016).
 - Impact: le analisi per provincia in Sardegna usano confini storici, non quelli vigenti. Le analisi per regione e per comune non sono affette.
 
+## Mart comunale (2026-12-21)
+
+`mart_serie_comune`: un comune = `codice_dait_completo` (9 cifre), con `codice_istat` zero-padded a 6 cifre (sempre valorizzato). Grano `anno_snapshot × codice_dait_completo`; metriche `n_amministratori`, `n_cariche`, `n_liste`, `quota_femmine_pct`, `eta_media` (al 31/12), `popolazione_censita`; esclusa la carica `Commissario Regionale`.
+
+`mart_serie_regione`: aggregato leggero per regione (anno_snapshot × regione) con `n_amministratori`, `n_comuni`, `quota_femmine_pct`, `eta_media` (al 31/12), per mappa/ranking delle schede DE senza leggere i 318k comuni.
+
 ## Aggiornamento 2026-10-09 (creazione)
 
 - Dataset creato da zero su branch feat/dait-amm-storico
 - preprocess.py: URL map 40 anni, smart_decode, unificazione due ere, streaming write
 - Serie completa 1986–2025: 6.075.430 righe, 0 gap, readiness 8/8
-- 2 mart longitudinali: genere_anno (80 righe), profilo_anno (697 righe)
+- 3 mart: genere_anno (80 righe), profilo_anno (697 righe), serie_comune (318.612 righe)
 
 ## Allineamento standard
 
-- Clean: 6075430 righe, 37 colonne; chiave `[anno_snapshot, codice_dait_completo, cognome, nome, data_nascita, livello_carica, descrizione_carica, incarico, data_elezione, data_inizio_carica, data_cessazione, lista_appartenenza, occorrenza]` unica; `not_null`: `[anno_snapshot, descrizione_carica, occorrenza]`; `min_rows`: 4000000.
+- Clean: 6075396 righe, 38 colonne (`codice_istat` padded 6 cifre, `istat_codice_comune` allineato, `descrizione_regione` canonica con Emilia-ROMAGNA); rimossi 34 duplicati esatti, restano 53 righe con occorrenza=2 per `professione` diversa nella fonte; chiave `[anno_snapshot, codice_dait_completo, cognome, nome, data_nascita, livello_carica, descrizione_carica, incarico, data_elezione, data_inizio_carica, data_cessazione, lista_appartenenza, occorrenza]` unica; `not_null`: `[anno_snapshot, descrizione_carica, occorrenza]`; `min_rows`: 4000000.
 - `mart_genere_anno`: 80 righe, 4 colonne; chiave `[anno_snapshot, sesso]`; `not_null`: `[anno_snapshot, sesso]`; null: nessuno.
 - `mart_profilo_anno`: 697 righe, 6 colonne; chiave `[anno_snapshot, descrizione_carica]`; `not_null`: `[anno_snapshot, descrizione_carica]`; null: `eta_media` 165.
-- Null nel clean: `data_fine_incarico` 6074726, `sesso` 5926, `data_cessazione` 1222564, `consiglieri_spettanti` 9636, `consiglieri_eletti` 5694805, `funzione` 6075266, `sede_nascita` 7788, `incarico` 6048803, `data_inizio_funzione` 6075264, `data_fine_funzione` 6075403, `professione` 435298, `popolazione_censita` 9636, `assessori_assegnati` 9643, `data_nascita` 5993, `lista_appartenenza` 297827, `titolo_studio` 309218, `data_inizio_incarico` 6048803, `data_ballottaggio` 5888675, `livello_carica` 134.
-- Componenti nullable della chiave: clean: `data_nascita` 5993, `livello_carica` 134, `incarico` 6048803, `data_cessazione` 1222564, `lista_appartenenza` 297827. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.
+- `mart_serie_comune`: 318.612 righe, 12 colonne; chiave `[anno_snapshot, codice_dait_completo]`; `not_null`: `[anno_snapshot, codice_dait_completo, comune, codice_istat]`; null: `eta_media` 3925, `popolazione_censita` 727; `codice_istat` da clean, sempre valorizzato (6 cifre).
+- `mart_serie_comune` copre 1986-2025 (6.563-8.099 comuni per anno) con `codice_istat` zero-padded, joinabile con `comuni_master`. Esclusa la carica non comunale `Commissario Regionale` (50 righe).
+- `mart_serie_regione`: 800 righe (40 anni × 20 regioni), 6 colonne; chiave `[anno_snapshot, regione]`; `not_null`: `[anno_snapshot, regione, n_amministratori]`; null: nessuno; stessa esclusione di `Commissario Regionale`, etichette regionali canoniche dal clean.
+- Null nel clean: `data_fine_incarico` 6074692, `sesso` 5926, `data_cessazione` 1222547, `consiglieri_spettanti` 9636, `consiglieri_eletti` 5694771, `funzione` 6075232, `sede_nascita` 7788, `incarico` 6048769, `data_inizio_funzione` 6075230, `data_fine_funzione` 6075369, `professione` 435289, `popolazione_censita` 9636, `assessori_assegnati` 9643, `data_nascita` 5993, `lista_appartenenza` 297826, `titolo_studio` 309212, `data_inizio_incarico` 6048769, `data_ballottaggio` 5888646, `livello_carica` 134.
+- Componenti nullable della chiave: clean: `data_nascita` 5993, `livello_carica` 134, `incarico` 6048769, `data_cessazione` 1222547, `lista_appartenenza` 297826. L'unicità resta verificata (i NULL sono raggruppati), ma `not_null` copre solo le colonne sempre valorizzate.

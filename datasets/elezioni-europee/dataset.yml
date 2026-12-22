@@ -31,6 +31,7 @@ clean:
   sql: "sql/clean.sql"
   required_columns:
     - data_elezione
+    - anno
     - circoscrizione
     - regione
     - provincia
@@ -71,6 +72,15 @@ mart:
     - name: "mart_voti_per_lista"
       sql: "sql/mart_voti_per_lista.sql"
       years: [1979, 1984, 1989, 1994, 1999, 2004, 2009, 2014, 2019, 2024]
+    - name: "mart_serie_comune"
+      sql: "sql/mart_serie_comune.sql"
+      years: [1979, 1984, 1989, 1994, 1999, 2004, 2009, 2014, 2019, 2024]
+    - name: "mart_serie_italia"
+      sql: "sql/mart_serie_italia.sql"
+      years: [1979, 1984, 1989, 1994, 1999, 2004, 2009, 2014, 2019, 2024]
+    - name: "mart_serie_regione"
+      sql: "sql/mart_serie_regione.sql"
+      years: [1979, 1984, 1989, 1994, 1999, 2004, 2009, 2014, 2019, 2024]
   validate:
     table_rules:
       mart_partecipazione:
@@ -89,6 +99,22 @@ mart:
           - anno
           - lista
           - tot_voti_lista
+        min_rows: 100
+      mart_serie_comune:
+        required_columns: [anno, regione, provincia, circoscrizione, comune, codice_istat, elettori, votanti, affluenza_pct]
+        primary_key: [anno, regione, comune]
+        # votanti può non essere valorizzato dalla fonte
+        not_null: [anno, regione, comune, elettori]
+        min_rows: 5000
+      mart_serie_italia:
+        required_columns: [anno, elettori, votanti, affluenza_pct, comuni, circoscrizioni]
+        primary_key: [anno]
+        not_null: [anno, elettori, votanti]
+        min_rows: 8
+      mart_serie_regione:
+        required_columns: [anno, regione, elettori, votanti, affluenza_pct, comuni]
+        primary_key: [anno, regione]
+        not_null: [anno, regione, elettori, votanti]
         min_rows: 100
 
 validation:

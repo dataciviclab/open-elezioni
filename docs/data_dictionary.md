@@ -2,8 +2,8 @@
 
 Audience: Maintainers
 
-Schema dei dataset del repo. I dataset elettorali sono in migrazione da
-`open-politica`; qui è documentato il support dataset già attivo.
+Schema dei dataset del repo. Qui è documentato il support dataset attivo;
+gli schemi dei dataset elettorali e DAIT sono nei rispettivi README/notes.
 
 ## support/sut-codici-comuni
 
@@ -70,16 +70,14 @@ Schema dei dataset del repo. I dataset elettorali sono in migrazione da
 Join: `elezioni-politiche` 2018/2022 (Rosatellum). Non usare per elezioni
 pre-2018.
 
-## dataset in migrazione
-
+## Dataset elettorali e DAIT
 
 Gli schemi di `elezioni-*` e `dait-amministratori-*` sono documentati nei
-rispettivi README/notes in `open-politica` e verranno portati qui con la
-migrazione.
+rispettivi `README.md` e `notes.md` di `datasets/`.
 
 ## Campi aggiunti dai support SUT
 
-I 5 dataset `elezioni-*` e `dait-amministratori-locali` espongono in clean:
+I dataset `elezioni-*` e `dait-amministratori-locali` espongono in clean:
 
 | Colonna | Note |
 | --- | --- |

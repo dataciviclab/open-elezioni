@@ -13,13 +13,14 @@ parquet interrogabili.
 
 | Dataset | Cosa contiene | Periodo | Righe |
 |---|---|---|---:|
-| `elezioni_politiche` | Camera + Senato per comune | 1948-2022 (19 tornate) | ~3,78M |
-| `elezioni_europee` | Europee per comune | 1979-2024 (10 tornate) | ~1,2M |
-| `elezioni_regionali` | Regionali per comune | 1970-2024 (28 tornate) | ~962k |
-| `elezioni_comunali` | Comunali per comune, lista e candidato | 1964-2024 (160 tornate) | ~323k |
-| `elezioni_referendum` | Referendum per comune e quesito | 1974-2022 (23 tornate) | ~198k |
-| `dait_amministratori_locali` | amministratori in carica | 2026 | 127.805 |
-| `dait_amministratori_storico` | amministratori al 31/12 | 1986-2025 | 6.075.430 |
+| `elezioni_politiche` | Camera + Senato per comune | 1948-2022 (19 tornate) | 3.784.410 |
+| `elezioni_europee` | Europee per comune | 1979-2024 (10 tornate) | 1.189.877 |
+| `elezioni_regionali` | Regionali per comune | 1970-2025 (35 tornate) | 1.009.965 |
+| `elezioni_comunali` | Comunali per comune, lista e candidato | 1964-2026 (160 tornate) | 326.092 |
+| `elezioni_referendum` | Referendum per comune e quesito | 1974-2026 (25 tornate) | 245.528 |
+| `elezioni_provinciali` | Provinciali per comune, collegio e lista | 2004-2011 (10 tornate) | 393.441 |
+| `dait_amministratori_locali` | amministratori in carica | 2026 | 127.797 |
+| `dait_amministratori_storico` | amministratori al 31/12 | 1986-2025 | 6.075.396 |
 
 **Copertura**: ~7.900 comuni, 20 regioni, 98 province. I dataset elettorali
 espongono `codice_istat`, `codice_belfiore`, `codice_elettorale` e `match_sut`

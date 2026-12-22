@@ -9,6 +9,8 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = REPO_ROOT / "support" / "sut-comuni-bridge" / "preprocess.py"
 
@@ -28,11 +30,13 @@ def _load_module():
     return module
 
 
+@pytest.mark.contract
 def test_strip_excel_codes():
     module = _load_module()
     assert module._strip_excel_codes('="069001"') == "069001"
 
 
+@pytest.mark.contract
 def test_geo_by_istat_salta_titolo_e_deduplica():
     module = _load_module()
 

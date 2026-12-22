@@ -95,9 +95,9 @@ SOURCES: dict[int, list[tuple[str, str, bool]]] = {
 
 COL_MAP: list[tuple[re.Pattern, str]] = [
     (re.compile(r"^DATAELEZIONE$", re.I), "data_elezione_raw"),
-    (re.compile(r"^REG(IONE)?$", re.I), "regione"),
-    (re.compile(r"^PROV(INCIA)?$", re.I), "provincia"),
-    (re.compile(r"^(COMUNE|COMUNE[ _]?SUT)$", re.I), "comune"),
+    (re.compile(r"^(REG(IONE)?|DESCRREGIONE)$", re.I), "regione"),
+    (re.compile(r"^(PROV(INCIA)?|DESCRPROVINCIA)$", re.I), "provincia"),
+    (re.compile(r"^(COMUNE|COMUNE[ _]?SUT|DESCRCOMUNE)$", re.I), "comune"),
     (re.compile(r"^TURNO$", re.I), "turno"),
     (re.compile(r"^(ELETTORI(TOT)?|ELETTORITOTALI)$", re.I), "elettori"),
     (re.compile(r"^(ELETTORI_MASCHI|ELETTORIMASCHI)$", re.I), "elettori_maschi"),
@@ -185,9 +185,21 @@ def process_2016_2020(url: str, election_date: str) -> list[dict]:
 
     header = raw_rows[0]
     col_names, col_indices = normalize_columns_map(header, COL_MAP)
+    data_rows = raw_rows[1:]
+    # 2017-11-05: la fonte pubblica il file senza riga di intestazione
+    # (12 colonne: regione..data_nascita). Applichiamo lo schema posizionale
+    # esplicito quando l'header non viene riconosciuto.
+    if len(col_names) < 3 and election_date == "2017-11-05":
+        header = [
+            "REGIONE", "PROVINCIA", "COMUNE", "ELETTORI", "VOTANTI",
+            "SCHEDE_BIANCHE", "LISTA", "VOTI_LISTA", "SEGGI_LISTA",
+            "COGNOME", "NOME", "DATA_NASCITA",
+        ]
+        col_names, col_indices = normalize_columns_map(header, COL_MAP)
+        data_rows = raw_rows
 
     records = []
-    for row in raw_rows[1:]:
+    for row in data_rows:
         if not row or not any(cell.strip() for cell in row):
             continue
         rec = {"data_elezione": election_date}

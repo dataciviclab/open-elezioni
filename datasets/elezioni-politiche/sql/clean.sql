@@ -1,10 +1,11 @@
 WITH base AS (
     SELECT
         TRY_CAST(data_elezione AS DATE) AS data_elezione,
-        normalize_string(camera_senato) AS camera_senato,
-        normalize_string(circoscrizione) AS circoscrizione,
-        normalize_string(provincia) AS provincia,
-        normalize_string(comune) AS comune,
+        CAST(EXTRACT(YEAR FROM TRY_CAST(data_elezione AS DATE)) AS INTEGER) AS anno,
+        UPPER(normalize_string(camera_senato)) AS camera_senato,
+        UPPER(normalize_string(circoscrizione)) AS circoscrizione,
+        UPPER(normalize_string(provincia)) AS provincia,
+        UPPER(normalize_string(comune)) AS comune,
         normalize_string(collegio_plurinominale) AS collegio_plurinominale,
         normalize_string(collegio_uninominale) AS collegio_uninominale,
         cast_bigint(elettori_totali) AS elettori_totali,
@@ -40,5 +41,8 @@ SELECT
     sut.codice_istat IS NOT NULL AS match_sut
 FROM base
 LEFT JOIN sut ON UPPER(TRIM(base.comune)) = sut.comune_norm
+),
+dedup AS (
+    SELECT DISTINCT * FROM final
 )
-SELECT *, ROW_NUMBER() OVER (PARTITION BY data_elezione, camera_senato, circoscrizione, provincia, comune, collegio_plurinominale, collegio_uninominale, lista, descr_lista, cognome, nome, luogo_nascita, data_nascita, sesso) AS occorrenza FROM final;
+SELECT *, ROW_NUMBER() OVER (PARTITION BY data_elezione, camera_senato, circoscrizione, provincia, comune, collegio_plurinominale, collegio_uninominale, lista, descr_lista, cognome, nome, luogo_nascita, data_nascita, sesso) AS occorrenza FROM dedup;

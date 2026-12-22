@@ -22,6 +22,28 @@ WITH base AS (
         cast_int({year})                                       AS anno,
         livello_ente                                          AS livello_ente,
         normalize_string(codice_regione)                            AS codice_regione,
+        CASE normalize_string(codice_regione)
+            WHEN '01' THEN 'PIEMONTE'
+            WHEN '02' THEN 'VALLE D''AOSTA'
+            WHEN '03' THEN 'LOMBARDIA'
+            WHEN '04' THEN 'TRENTINO-ALTO ADIGE'
+            WHEN '05' THEN 'VENETO'
+            WHEN '06' THEN 'FRIULI-VENEZIA GIULIA'
+            WHEN '07' THEN 'LIGURIA'
+            WHEN '08' THEN 'EMILIA-ROMAGNA'
+            WHEN '09' THEN 'TOSCANA'
+            WHEN '10' THEN 'UMBRIA'
+            WHEN '11' THEN 'MARCHE'
+            WHEN '12' THEN 'LAZIO'
+            WHEN '13' THEN 'ABRUZZO'
+            WHEN '14' THEN 'MOLISE'
+            WHEN '15' THEN 'CAMPANIA'
+            WHEN '16' THEN 'PUGLIA'
+            WHEN '17' THEN 'BASILICATA'
+            WHEN '18' THEN 'CALABRIA'
+            WHEN '19' THEN 'SICILIA'
+            WHEN '20' THEN 'SARDEGNA'
+        END                                                     AS regione,
         normalize_string(codice_provincia)                          AS codice_provincia,
         normalize_string(codice_comune)                             AS codice_comune,
         -- codice_dait_completo ha senso solo a livello comune (9 cifre)
@@ -69,5 +91,8 @@ SELECT
     sut.codice_istat IS NOT NULL AS match_sut
 FROM base
 LEFT JOIN sut ON SUBSTR(sut.codice_elettorale, 2) = base.codice_dait_completo
+),
+dedup AS (
+    SELECT DISTINCT * FROM final
 )
-SELECT *, ROW_NUMBER() OVER (PARTITION BY anno, livello_ente, codice_dait_completo, cognome, nome, data_nascita, descrizione_carica, incarico, data_elezione, data_entrata_in_carica, lista_appartenenza) AS occorrenza FROM final;
+SELECT *, ROW_NUMBER() OVER (PARTITION BY anno, livello_ente, codice_dait_completo, cognome, nome, data_nascita, descrizione_carica, incarico, data_elezione, data_entrata_in_carica, lista_appartenenza) AS occorrenza FROM dedup;

@@ -2,10 +2,9 @@
   "schema_version": 2,
   "repo": "open-elezioni",
   "source_repo": "dataciviclab/open-elezioni",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "gcs": {
-    "clean": "year",
-    "prefix": "open-elezioni/"
+    "clean": "year"
   },
   "datasets": [
     {
@@ -25,7 +24,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 127805
+        "2026": 127797
       },
       "columns": [
         {
@@ -41,6 +40,12 @@
         },
         {
           "name": "codice_regione",
+          "type": "VARCHAR",
+          "role": "dimension",
+          "semantic_type": "region_code"
+        },
+        {
+          "name": "regione",
           "type": "VARCHAR",
           "role": "dimension",
           "semantic_type": "region_code"
@@ -175,10 +180,13 @@
         "dait_amministratori_locali__mart_profilo_carica",
         "dait_amministratori_locali__mart_profilo_demografico",
         "dait_amministratori_locali__mart_territorio",
-        "dait_amministratori_locali__mart_profilo_livello"
+        "dait_amministratori_locali__mart_profilo_livello",
+        "dait_amministratori_locali__mart_serie_comune",
+        "dait_amministratori_locali__mart_serie_regione",
+        "dait_amministratori_locali__mart_composizione_fascia_eta"
       ],
       "last_run": {
-        "at": "2026-12-19T20:45:01.943756+00:00",
+        "at": "2026-12-21T12:09:13.423577+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -202,7 +210,7 @@
         "end": 2025
       },
       "partitions": {
-        "2025": 6075430
+        "2025": 6075396
       },
       "columns": [
         {
@@ -258,6 +266,12 @@
           "name": "istat_codice_comune",
           "type": "VARCHAR",
           "role": "dimension"
+        },
+        {
+          "name": "codice_istat",
+          "type": "VARCHAR",
+          "role": "dimension",
+          "semantic_type": "municipality_code"
         },
         {
           "name": "popolazione_censita",
@@ -397,10 +411,12 @@
       ],
       "mart_refs": [
         "dait_amministratori_storico__mart_genere_anno",
-        "dait_amministratori_storico__mart_profilo_anno"
+        "dait_amministratori_storico__mart_profilo_anno",
+        "dait_amministratori_storico__mart_serie_comune",
+        "dait_amministratori_storico__mart_serie_regione"
       ],
       "last_run": {
-        "at": "2026-12-20T12:51:23.201345+00:00",
+        "at": "2026-12-21T12:09:14.150815+00:00",
         "year": 2025,
         "status": "SUCCESS"
       }
@@ -424,8 +440,8 @@
         "1970": 19972,
         "1975": 19227,
         "1980": 20223,
-        "1985": 21445,
-        "1989": 1250,
+        "1985": 21443,
+        "1989": 1248,
         "1990": 21566,
         "1991": 563,
         "1992": 1282,
@@ -439,7 +455,7 @@
         "2000": 2776,
         "2001": 5229,
         "2002": 5019,
-        "2003": 2932,
+        "2003": 2931,
         "2004": 14211,
         "2005": 2661,
         "2006": 5384,
@@ -453,7 +469,7 @@
         "2014": 13218,
         "2015": 3599,
         "2016": 5880,
-        "2017": 4894,
+        "2017": 4895,
         "2018": 3464,
         "2019": 11199,
         "2020": 3548,
@@ -468,6 +484,12 @@
           "name": "data_elezione",
           "type": "DATE",
           "role": "dimension"
+        },
+        {
+          "name": "anno",
+          "type": "INTEGER",
+          "role": "dimension",
+          "semantic_type": "year"
         },
         {
           "name": "regione",
@@ -571,11 +593,14 @@
         }
       ],
       "mart_refs": [
-        "elezioni_comunali__mart_voti_lista_comune"
+        "elezioni_comunali__mart_voti_lista_comune",
+        "elezioni_comunali__mart_serie_italia",
+        "elezioni_comunali__mart_serie_regione",
+        "elezioni_comunali__mart_ranking_candidato"
       ],
       "last_run": {
-        "at": "2026-12-20T12:58:00.817446+00:00",
-        "year": 2026,
+        "at": "2026-12-21T13:24:06.068114+00:00",
+        "year": 2024,
         "status": "SUCCESS"
       }
     },
@@ -611,6 +636,12 @@
           "name": "data_elezione",
           "type": "DATE",
           "role": "dimension"
+        },
+        {
+          "name": "anno",
+          "type": "INTEGER",
+          "role": "dimension",
+          "semantic_type": "year"
         },
         {
           "name": "circoscrizione",
@@ -685,11 +716,14 @@
       ],
       "mart_refs": [
         "elezioni_europee__mart_partecipazione",
-        "elezioni_europee__mart_voti_per_lista"
+        "elezioni_europee__mart_voti_per_lista",
+        "elezioni_europee__mart_serie_comune",
+        "elezioni_europee__mart_serie_italia",
+        "elezioni_europee__mart_serie_regione"
       ],
       "last_run": {
-        "at": "2026-12-20T12:58:37.558624+00:00",
-        "year": 2024,
+        "at": "2026-12-21T13:24:08.698604+00:00",
+        "year": 1999,
         "status": "SUCCESS"
       }
     },
@@ -709,13 +743,19 @@
         "end": 2022
       },
       "partitions": {
-        "2022": 3784837
+        "2022": 3784410
       },
       "columns": [
         {
           "name": "data_elezione",
           "type": "DATE",
           "role": "dimension"
+        },
+        {
+          "name": "anno",
+          "type": "INTEGER",
+          "role": "dimension",
+          "semantic_type": "year"
         },
         {
           "name": "camera_senato",
@@ -851,10 +891,12 @@
         "elezioni_politiche__mart_voti_elezioni_politiche",
         "elezioni_politiche__mart_voti_per_lista",
         "elezioni_politiche__mart_candidati",
-        "elezioni_politiche__mart_trend"
+        "elezioni_politiche__mart_trend",
+        "elezioni_politiche__mart_serie_camera_senato",
+        "elezioni_politiche__mart_serie_circoscrizione"
       ],
       "last_run": {
-        "at": "2026-12-20T12:58:42.626671+00:00",
+        "at": "2026-12-21T13:24:12.954970+00:00",
         "year": 2022,
         "status": "SUCCESS"
       }
@@ -889,6 +931,12 @@
           "name": "data_elezione",
           "type": "DATE",
           "role": "dimension"
+        },
+        {
+          "name": "anno",
+          "type": "INTEGER",
+          "role": "dimension",
+          "semantic_type": "year"
         },
         {
           "name": "regione",
@@ -987,10 +1035,14 @@
         }
       ],
       "mart_refs": [
-        "elezioni_provinciali__mart_voti_lista_collegio"
+        "elezioni_provinciali__mart_voti_lista_collegio",
+        "elezioni_provinciali__mart_serie_italia",
+        "elezioni_provinciali__mart_serie_regione",
+        "elezioni_provinciali__mart_serie_provincia",
+        "elezioni_provinciali__mart_serie_lista"
       ],
       "last_run": {
-        "at": "2026-12-20T13:02:37.914526+00:00",
+        "at": "2026-12-21T13:24:30.168863+00:00",
         "year": 2011,
         "status": "SUCCESS"
       }
@@ -1041,6 +1093,12 @@
           "name": "data_elezione",
           "type": "DATE",
           "role": "dimension"
+        },
+        {
+          "name": "anno",
+          "type": "INTEGER",
+          "role": "dimension",
+          "semantic_type": "year"
         },
         {
           "name": "regione",
@@ -1106,6 +1164,16 @@
           "role": "metric"
         },
         {
+          "name": "quesito_codice",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "descrizione_quesito",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
           "name": "num_quesito",
           "type": "BIGINT",
           "role": "metric"
@@ -1140,10 +1208,12 @@
       ],
       "mart_refs": [
         "elezioni_referendum__mart_voti_quesito_comune",
-        "elezioni_referendum__mart_trend"
+        "elezioni_referendum__mart_trend",
+        "elezioni_referendum__mart_serie_quesito",
+        "elezioni_referendum__mart_serie_regione"
       ],
       "last_run": {
-        "at": "2026-12-20T13:00:46.448459+00:00",
+        "at": "2026-12-21T12:09:10.299951+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1191,6 +1261,12 @@
           "name": "data_elezione",
           "type": "DATE",
           "role": "dimension"
+        },
+        {
+          "name": "anno",
+          "type": "INTEGER",
+          "role": "dimension",
+          "semantic_type": "year"
         },
         {
           "name": "regione",
@@ -1275,10 +1351,12 @@
       ],
       "mart_refs": [
         "elezioni_regionali__mart_partecipazione",
-        "elezioni_regionali__mart_voti_per_lista"
+        "elezioni_regionali__mart_voti_per_lista",
+        "elezioni_regionali__mart_serie_comune",
+        "elezioni_regionali__mart_serie_italia"
       ],
       "last_run": {
-        "at": "2026-12-20T13:01:57.003653+00:00",
+        "at": "2026-12-21T13:24:11.005097+00:00",
         "year": 2025,
         "status": "SUCCESS"
       }
@@ -1342,7 +1420,7 @@
         "sut_codici_comuni__mart_comuni"
       ],
       "last_run": {
-        "at": "2026-12-19T20:44:45.847411+00:00",
+        "at": "2026-12-19T21:03:34.059073+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1410,7 +1488,7 @@
         "sut_collegi_camera_comuni__mart_collegi_comuni"
       ],
       "last_run": {
-        "at": "2026-12-19T20:44:49.821194+00:00",
+        "at": "2026-12-19T21:03:39.573609+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1478,7 +1556,7 @@
         "sut_collegi_senato_comuni__mart_collegi_comuni"
       ],
       "last_run": {
-        "at": "2026-12-19T20:44:53.411038+00:00",
+        "at": "2026-12-19T21:03:45.034755+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1578,12 +1656,25 @@
   ],
   "marts": [
     {
+      "slug": "dait_amministratori_locali__mart_composizione_fascia_eta",
+      "dataset": "dait_amministratori_locali",
+      "table": "mart_composizione_fascia_eta",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "anno",
+        "fascia_eta",
+        "sesso"
+      ]
+    },
+    {
       "slug": "dait_amministratori_locali__mart_profilo_carica",
       "dataset": "dait_amministratori_locali",
       "table": "mart_profilo_carica",
       "layout": "year",
       "year": 2026,
       "primary_key": [
+        "anno",
         "descrizione_carica"
       ]
     },
@@ -1594,6 +1685,7 @@
       "layout": "year",
       "year": 2026,
       "primary_key": [
+        "anno",
         "descrizione_carica",
         "sesso"
       ]
@@ -1605,8 +1697,31 @@
       "layout": "year",
       "year": 2026,
       "primary_key": [
+        "anno",
         "livello_ente",
         "descrizione_carica"
+      ]
+    },
+    {
+      "slug": "dait_amministratori_locali__mart_serie_comune",
+      "dataset": "dait_amministratori_locali",
+      "table": "mart_serie_comune",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "anno",
+        "codice_dait_completo"
+      ]
+    },
+    {
+      "slug": "dait_amministratori_locali__mart_serie_regione",
+      "dataset": "dait_amministratori_locali",
+      "table": "mart_serie_regione",
+      "layout": "year",
+      "year": 2026,
+      "primary_key": [
+        "anno",
+        "codice_regione_dait"
       ]
     },
     {
@@ -1616,6 +1731,7 @@
       "layout": "year",
       "year": 2026,
       "primary_key": [
+        "anno",
         "codice_regione",
         "descrizione_carica"
       ]
@@ -1640,6 +1756,62 @@
       "primary_key": [
         "anno_snapshot",
         "descrizione_carica"
+      ]
+    },
+    {
+      "slug": "dait_amministratori_storico__mart_serie_comune",
+      "dataset": "dait_amministratori_storico",
+      "table": "mart_serie_comune",
+      "layout": "year",
+      "year": 2025,
+      "primary_key": [
+        "anno_snapshot",
+        "codice_dait_completo"
+      ]
+    },
+    {
+      "slug": "dait_amministratori_storico__mart_serie_regione",
+      "dataset": "dait_amministratori_storico",
+      "table": "mart_serie_regione",
+      "layout": "year",
+      "year": 2025,
+      "primary_key": [
+        "anno_snapshot",
+        "regione"
+      ]
+    },
+    {
+      "slug": "elezioni_comunali__mart_ranking_candidato",
+      "dataset": "elezioni_comunali",
+      "table": "mart_ranking_candidato",
+      "layout": "flat",
+      "primary_key": [
+        "data_elezione",
+        "regione",
+        "provincia",
+        "comune",
+        "candidato"
+      ]
+    },
+    {
+      "slug": "elezioni_comunali__mart_serie_italia",
+      "dataset": "elezioni_comunali",
+      "table": "mart_serie_italia",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "turno"
+      ]
+    },
+    {
+      "slug": "elezioni_comunali__mart_serie_regione",
+      "dataset": "elezioni_comunali",
+      "table": "mart_serie_regione",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "regione",
+        "turno"
       ]
     },
     {
@@ -1668,6 +1840,36 @@
       ]
     },
     {
+      "slug": "elezioni_europee__mart_serie_comune",
+      "dataset": "elezioni_europee",
+      "table": "mart_serie_comune",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "regione",
+        "comune"
+      ]
+    },
+    {
+      "slug": "elezioni_europee__mart_serie_italia",
+      "dataset": "elezioni_europee",
+      "table": "mart_serie_italia",
+      "layout": "flat",
+      "primary_key": [
+        "anno"
+      ]
+    },
+    {
+      "slug": "elezioni_europee__mart_serie_regione",
+      "dataset": "elezioni_europee",
+      "table": "mart_serie_regione",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "regione"
+      ]
+    },
+    {
       "slug": "elezioni_europee__mart_voti_per_lista",
       "dataset": "elezioni_europee",
       "table": "mart_voti_per_lista",
@@ -1685,6 +1887,29 @@
       "year": 2022,
       "primary_key": [
         "data_elezione",
+        "camera_senato",
+        "circoscrizione"
+      ]
+    },
+    {
+      "slug": "elezioni_politiche__mart_serie_camera_senato",
+      "dataset": "elezioni_politiche",
+      "table": "mart_serie_camera_senato",
+      "layout": "year",
+      "year": 2022,
+      "primary_key": [
+        "anno",
+        "camera_senato"
+      ]
+    },
+    {
+      "slug": "elezioni_politiche__mart_serie_circoscrizione",
+      "dataset": "elezioni_politiche",
+      "table": "mart_serie_circoscrizione",
+      "layout": "year",
+      "year": 2022,
+      "primary_key": [
+        "anno",
         "camera_senato",
         "circoscrizione"
       ]
@@ -1731,6 +1956,50 @@
       ]
     },
     {
+      "slug": "elezioni_provinciali__mart_serie_italia",
+      "dataset": "elezioni_provinciali",
+      "table": "mart_serie_italia",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "turno"
+      ]
+    },
+    {
+      "slug": "elezioni_provinciali__mart_serie_lista",
+      "dataset": "elezioni_provinciali",
+      "table": "mart_serie_lista",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "turno",
+        "lista"
+      ]
+    },
+    {
+      "slug": "elezioni_provinciali__mart_serie_provincia",
+      "dataset": "elezioni_provinciali",
+      "table": "mart_serie_provincia",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "regione",
+        "provincia",
+        "turno"
+      ]
+    },
+    {
+      "slug": "elezioni_provinciali__mart_serie_regione",
+      "dataset": "elezioni_provinciali",
+      "table": "mart_serie_regione",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "regione",
+        "turno"
+      ]
+    },
+    {
       "slug": "elezioni_provinciali__mart_voti_lista_collegio",
       "dataset": "elezioni_provinciali",
       "table": "mart_voti_lista_collegio",
@@ -1743,6 +2012,27 @@
         "comune",
         "lista",
         "candidato"
+      ]
+    },
+    {
+      "slug": "elezioni_referendum__mart_serie_quesito",
+      "dataset": "elezioni_referendum",
+      "table": "mart_serie_quesito",
+      "layout": "flat",
+      "primary_key": [
+        "data_elezione",
+        "num_quesito"
+      ]
+    },
+    {
+      "slug": "elezioni_referendum__mart_serie_regione",
+      "dataset": "elezioni_referendum",
+      "table": "mart_serie_regione",
+      "layout": "flat",
+      "primary_key": [
+        "data_elezione",
+        "regione",
+        "num_quesito"
       ]
     },
     {
@@ -1776,6 +2066,26 @@
       "primary_key": [
         "anno",
         "regione"
+      ]
+    },
+    {
+      "slug": "elezioni_regionali__mart_serie_comune",
+      "dataset": "elezioni_regionali",
+      "table": "mart_serie_comune",
+      "layout": "flat",
+      "primary_key": [
+        "anno",
+        "regione",
+        "comune"
+      ]
+    },
+    {
+      "slug": "elezioni_regionali__mart_serie_italia",
+      "dataset": "elezioni_regionali",
+      "table": "mart_serie_italia",
+      "layout": "flat",
+      "primary_key": [
+        "anno"
       ]
     },
     {
