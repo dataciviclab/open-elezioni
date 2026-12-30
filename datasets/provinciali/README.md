@@ -25,3 +25,7 @@ comune, lista e candidato.
 ## Mart
 
 - `mart_voti_lista_collegio` — voti per lista × collegio/comune
+- `mart_serie_italia` — affluenza nazionale per anno × turno (15 righe)
+- `mart_serie_regione` — affluenza per anno × regione × turno (98 righe, 16 regioni)
+- `mart_serie_provincia` — affluenza per anno × regione × provincia × turno (236 righe)
+- `mart_serie_lista` — voti per lista per anno × turno (1.540 righe)

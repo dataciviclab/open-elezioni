@@ -11,11 +11,18 @@ Come si distribuisce il voto alle elezioni comunali nei comuni italiani? Quali c
 
 ## Dataset
 
-- **Copertura**: 1964–2026 (42 anni, 162 tornate)
+- **Copertura**: 1964–2026 (42 anni, 160 tornate)
 - **Granularità**: comunale per candidato, lista e turno
-- **Righe**: ~326.000
-- **Colonne**: 15 (data_elezione, regione, provincia, comune, turno, candidato, lista, voti_candidato, voti_lista, ...)
+- **Righe**: 326.092
+- **Colonne**: 21 (anno, data_elezione, regione, provincia, comune, turno, candidato, lista, voti_candidato, voti_lista, ...)
 - **Comuni coperti**: varia per tornata (scadenze mandato)
+
+## Mart
+
+- `mart_voti_lista_comune` — voti lista/candidato per comune e tornata
+- `mart_serie_italia` — affluenza nazionale per anno × turno (75 righe)
+- `mart_serie_regione` — affluenza regionale per anno × regione × turno (1.182 righe)
+- `mart_ranking_candidato` — candidati sindaco al primo turno per elezione e comune (137.133 righe)
 
 ## Stato
 
