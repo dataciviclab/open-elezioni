@@ -81,6 +81,8 @@
 
 `mart_serie_regione`: aggregato leggero per regione (anno_snapshot × regione) con `n_amministratori`, `n_comuni`, `quota_femmine_pct`, `eta_media` (al 31/12), per mappa/ranking delle schede DE senza leggere i 318k comuni.
 
+**Caveat join storico → SUT 2026**: `codice_istat` di `mart_serie_comune` risolve verso `sut_codici_comuni` per 287.447/318.612 righe (90,2%); 31.165 codici non esistono nel SUT vigente (comuni soppressi/fusi, es. Acquarica del Capo, Presicce, Corigliano Calabro). Per analisi storiche usare join per `comune`+`regione` o una mappa comuni storica, non il solo `codice_istat`.
+
 ## Aggiornamento 2026-10-09 (creazione)
 
 - Dataset creato da zero su branch feat/dait-amm-storico
