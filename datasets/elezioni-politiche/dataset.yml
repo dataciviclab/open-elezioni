@@ -90,6 +90,9 @@ mart:
       sql: "sql/mart_serie_circoscrizione.sql"
   required_tables:
     - "mart_voti_elezioni_politiche"
+    - "mart_voti_per_lista"
+    - "mart_candidati"
+    - "mart_trend"
     - "mart_serie_camera_senato"
     - "mart_serie_circoscrizione"
   validate:

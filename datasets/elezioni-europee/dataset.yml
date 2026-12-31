@@ -81,6 +81,12 @@ mart:
     - name: "mart_serie_regione"
       sql: "sql/mart_serie_regione.sql"
       years: [1979, 1984, 1989, 1994, 1999, 2004, 2009, 2014, 2019, 2024]
+  required_tables:
+    - "mart_partecipazione"
+    - "mart_voti_per_lista"
+    - "mart_serie_comune"
+    - "mart_serie_italia"
+    - "mart_serie_regione"
   validate:
     table_rules:
       mart_partecipazione:

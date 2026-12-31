@@ -146,10 +146,18 @@ def test_required_tables_and_rules_match_declared_marts(dataset_configs: list[Pa
         dataset = yaml.safe_load(cfg.read_text(encoding="utf-8"))
         rel = str(cfg.relative_to(REPO_ROOT))
         names = {t["name"] for t in dataset["mart"]["tables"]}
-        required = set(dataset["mart"].get("required_tables") or names)
+        raw_required = dataset["mart"].get("required_tables")
+        assert raw_required, f"{rel}: manca mart.required_tables"
+        required = set(raw_required)
         rules = set(dataset["mart"]["validate"]["table_rules"].keys())
-        assert required <= names, f"{rel}: mart.required_tables non riferisce tabelle dichiarate"
-        assert rules <= names, f"{rel}: mart.validate.table_rules non riferisce tabelle dichiarate"
+        assert required == names, (
+            f"{rel}: mart.required_tables != tabelle dichiarate "
+            f"(mancanti={sorted(names - required)}, extra={sorted(required - names)})"
+        )
+        assert rules == names, (
+            f"{rel}: mart.validate.table_rules != tabelle dichiarate "
+            f"(mancanti={sorted(names - rules)}, extra={sorted(rules - names)})"
+        )
 
 
 @pytest.mark.contract

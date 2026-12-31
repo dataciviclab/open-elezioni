@@ -84,6 +84,11 @@ mart:
       sql: "sql/mart_serie_regione.sql"
       years: [1974, 1978, 1981, 1985, 1987, 1989, 1990, 1991, 1993, 1995, 1997, 1999, 2000, 2001, 2003, 2005, 2006, 2009, 2011, 2016, 2020, 2022, 2025, 2026]
       source_layer: clean
+  required_tables:
+    - "mart_voti_quesito_comune"
+    - "mart_trend"
+    - "mart_serie_quesito"
+    - "mart_serie_regione"
   validate:
     table_rules:
       mart_voti_quesito_comune:
