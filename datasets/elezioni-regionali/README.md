@@ -58,8 +58,9 @@ Dato normalizzato dal preprocess: nomi colonna unificati, encoding utf-8, numeri
 ### Mart
 
 Estensione verticale (aggregati reali, non il clean): `mart_partecipazione`
-(anno × regione, elettori/votanti con MAX per comune) e `mart_voti_per_lista`
-(anno × lista). Output multi-anno flat.
+(anno × regione, elettori/votanti con MAX per comune), `mart_voti_per_lista`
+(anno × lista), `mart_serie_comune` (anno × regione × comune, 78.275 righe) e
+`mart_serie_italia` (serie nazionale per anno, 22 righe). Output multi-anno flat.
 
 ## Cross con altri dataset del Lab
 

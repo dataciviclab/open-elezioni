@@ -67,6 +67,7 @@ clean:
     - anno
     - livello_ente
     - codice_regione
+    - regione
     - codice_provincia
     - codice_comune
     - codice_dait_completo
@@ -106,6 +107,9 @@ clean:
 #   2) mart_profilo_demografico — distribuzione sesso x classe di eta per carica (solo comuni)
 #   3) mart_territorio — composizione per regione x carica (solo comuni)
 #   4) mart_profilo_livello — confronto profilo tra comuni/province/regioni
+#   5) mart_serie_comune — conteggi, donne ed età per comune (snapshot)
+#   6) mart_serie_regione — conteggi, donne ed età per regione (snapshot)
+#   7) mart_composizione_fascia_eta — fasce di età × sesso (snapshot)
 mart:
   tables:
     - name: "mart_profilo_carica"
@@ -116,39 +120,69 @@ mart:
       sql: "sql/mart_territorio.sql"
     - name: "mart_profilo_livello"
       sql: "sql/mart_profilo_livello.sql"
+    - name: "mart_serie_comune"
+      sql: "sql/mart_serie_comune.sql"
+    - name: "mart_serie_regione"
+      sql: "sql/mart_serie_regione.sql"
+    - name: "mart_composizione_fascia_eta"
+      sql: "sql/mart_composizione_fascia_eta.sql"
   required_tables:
     - "mart_profilo_carica"
+    - "mart_profilo_demografico"
     - "mart_territorio"
     - "mart_profilo_livello"
+    - "mart_serie_comune"
+    - "mart_serie_regione"
+    - "mart_composizione_fascia_eta"
   validate:
     table_rules:
       mart_profilo_carica:
-        required_columns: [descrizione_carica, n_amministratori, n_comuni, eta_media, quota_femmine_pct, quota_maschi_pct]
-        primary_key: [descrizione_carica]
+        required_columns: [anno, descrizione_carica, n_amministratori, n_comuni, eta_media, quota_femmine_pct, quota_maschi_pct]
+        primary_key: [anno, descrizione_carica]
         not_null:
+          - anno
           - descrizione_carica
         min_rows: 5
       mart_profilo_demografico:
-        required_columns: [descrizione_carica, sesso, n_amministratori, eta_media, n_under_30, n_30_49, n_50_64, n_over_65]
-        primary_key: [descrizione_carica, sesso]
+        required_columns: [anno, descrizione_carica, sesso, n_amministratori, eta_media, n_under_30, n_30_49, n_50_64, n_over_65]
+        primary_key: [anno, descrizione_carica, sesso]
         not_null:
+          - anno
           - descrizione_carica
           - sesso
         min_rows: 5
       mart_territorio:
-        required_columns: [codice_regione, descrizione_carica, n_amministratori, n_comuni, quota_femmine_pct, eta_media]
-        primary_key: [codice_regione, descrizione_carica]
+        required_columns: [anno, codice_regione, regione, descrizione_carica, n_amministratori, n_comuni, quota_femmine_pct, eta_media]
+        primary_key: [anno, codice_regione, descrizione_carica]
         not_null:
+          - anno
           - codice_regione
+          - regione
           - descrizione_carica
         min_rows: 20
       mart_profilo_livello:
-        required_columns: [livello_ente, descrizione_carica, n_amministratori, n_enti, eta_media, quota_femmine_pct, quota_maschi_pct]
-        primary_key: [livello_ente, descrizione_carica]
+        required_columns: [anno, livello_ente, descrizione_carica, n_amministratori, n_enti, eta_media, quota_femmine_pct, quota_maschi_pct]
+        primary_key: [anno, livello_ente, descrizione_carica]
         not_null:
+          - anno
           - livello_ente
           - descrizione_carica
         min_rows: 10
+      mart_serie_comune:
+        required_columns: [anno, codice_dait_completo, codice_istat, comune, sigla_provincia, codice_regione_dait, popolazione_censita, n_amministratori, n_cariche, n_liste, quota_femmine_pct, eta_media]
+        primary_key: [anno, codice_dait_completo]
+        not_null: [anno, codice_dait_completo, comune]
+        min_rows: 5000
+      mart_serie_regione:
+        required_columns: [anno, codice_regione_dait, regione, n_amministratori, n_comuni, quota_femmine_pct, eta_media]
+        primary_key: [anno, codice_regione_dait]
+        not_null: [anno, codice_regione_dait, regione, n_amministratori]
+        min_rows: 15
+      mart_composizione_fascia_eta:
+        required_columns: [anno, fascia_eta, sesso, n_amministratori]
+        primary_key: [anno, fascia_eta, sesso]
+        not_null: [anno, fascia_eta, sesso, n_amministratori]
+        min_rows: 8
 
 validation:
   fail_on_error: true

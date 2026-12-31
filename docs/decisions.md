@@ -117,3 +117,16 @@
 - nota: `SUM(...) OVER (PARTITION BY anno)` va in INTERNAL Error su DuckDB
   1.5.4 (quello usato dal binario `toolkit`); il totale per anno si calcola in
   una CTE separata.
+
+## D-010 — `mart.required_tables` obbligatorio e completo (2026-12-31)
+
+- decisione: ogni config dichiara `required_tables` con tutte le tabelle di
+  `mart.tables`; `table_rules` copre lo stesso insieme e il contract test
+  verifica l'uguaglianza dei tre insiemi. Supera la parte `required_tables`
+  di D-007.
+- motivo: `validate_mart` controlla la presenza delle tabelle solo se sono
+  in `required_tables`: senza, un mart dichiarato ma non prodotto passa la
+  validazione (verificato con test controllato). Il fallback
+  `get("required_tables") or names` del test mascherava il gap.
+- impatto: `datasets/elezioni-{comunali,europee,referendum,regionali,politiche}/dataset.yml`
+  e `tests/test_contract.py`.

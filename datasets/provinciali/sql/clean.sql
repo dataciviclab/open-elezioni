@@ -5,10 +5,19 @@
 WITH base AS (
     SELECT
         TRY_CAST(data_elezione AS DATE) AS data_elezione,
-        normalize_string(regione) AS regione,
-        normalize_string(provincia) AS provincia,
-        normalize_string(collegio) AS collegio,
-        normalize_string(comune) AS comune,
+        CAST(EXTRACT(YEAR FROM TRY_CAST(data_elezione AS DATE)) AS INTEGER) AS anno,
+        CASE
+            WHEN normalize_string(regione) IS NULL THEN NULL
+            WHEN UPPER(normalize_string(regione)) = 'ABRUZZI' THEN 'ABRUZZO'
+            WHEN UPPER(normalize_string(regione)) LIKE 'EMILIA%' THEN 'EMILIA-ROMAGNA'
+            WHEN UPPER(normalize_string(regione)) LIKE 'FRIULI%' THEN 'FRIULI-VENEZIA GIULIA'
+            WHEN UPPER(normalize_string(regione)) LIKE 'TRENTINO%' THEN 'TRENTINO-ALTO ADIGE'
+            WHEN UPPER(normalize_string(regione)) LIKE 'VALLE D%AOS%' THEN 'VALLE D''AOSTA'
+            ELSE UPPER(normalize_string(regione))
+        END AS regione,
+        UPPER(normalize_string(provincia)) AS provincia,
+        UPPER(normalize_string(collegio)) AS collegio,
+        UPPER(normalize_string(comune)) AS comune,
         CAST(normalize_italian_integer(turno) AS BIGINT) AS turno,
         normalize_string(candidato) AS candidato,
         normalize_string(lista) AS lista,

@@ -21,8 +21,8 @@ Sotto-domande esplorative:
 - **Fonte**: 40 CSV annuali dal portale DAIT, uniti da `preprocess.py`
 - **Granularità**: 1 riga = 1 amministratore in 1 carica in 1 comune, allo snapshot del 31/12 dell'anno
 - **Periodo**: 1986–2025 (40 anni, zero gap)
-- **Righe**: 6.075.430 totali (~125k–198k per anno)
-- **Colonne (36)**: anno_snapshot, territorio (codici DAIT + ISTAT), popolazione, contesto elezione, persona (anagrafica), carica (date inizio/cessazione, incarico, funzione), lista, titolo di studio, professione
+- **Righe**: 6.075.396 totali (~125k–198k per anno)
+- **Colonne (38)**: anno_snapshot, territorio (codici DAIT + ISTAT, `codice_istat` alias), popolazione, contesto elezione, persona (anagrafica), carica (date inizio/cessazione, incarico, funzione), lista, titolo di studio, professione, `occorrenza`
 
 ### Le due ere schema
 
@@ -44,6 +44,8 @@ Encoding misti: utf-8 parziali + latin-1 nel blocco ~2010–2022 — gestito da 
 |---|---|
 | `mart_genere_anno` | Quota femminile per anno — il trend storico |
 | `mart_profilo_anno` | Profilo per anno × carica (n, età media, % femmine) |
+| `mart_serie_comune` | Serie per comune × anno (318.612 righe): amministratori, cariche, liste, quota femmine, età media |
+| `mart_serie_regione` | Serie per regione × anno (800 righe): amministratori, comuni, quota femmine, età media |
 
 ### Trend chiave (da mart)
 
@@ -58,7 +60,7 @@ Encoding misti: utf-8 parziali + latin-1 nel blocco ~2010–2022 — gestito da 
 ## Esecuzione
 
 ```bash
-cd open-politica
+cd open-elezioni
 TOOLKIT_ALLOW_SCRIPT_SOURCE=1 toolkit run -c datasets/dait-amministratori-storico/dataset.yml
 ```
 

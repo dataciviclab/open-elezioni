@@ -37,8 +37,11 @@ Risultati delle elezioni politiche (Camera dei Deputati e Senato della Repubblic
 | Mart | Granularità | Righe | Cosa produce |
 |---|---|---|---|
 | `mart_voti_elezioni_politiche` | comune × lista × Camera/Senato × anno | 3.65M | Voti lista, affluenza%, % lista sul comune |
+| `mart_voti_per_lista` | anno × Camera/Senato × lista | 1.300 | Voti lista pre-aggregati, `pct_lista` |
+| `mart_serie_camera_senato` | anno × Camera/Senato | 38 | Affluenza nazionale, elettori/votanti, comuni |
+| `mart_serie_circoscrizione` | anno × Camera/Senato × circoscrizione | 929 | Affluenza per circoscrizione, elettori/votanti, comuni |
 | `mart_candidati` | circoscrizione × Camera × anno | 7 epoche | Demografia candidati uninominali (1994-2001, 2018-2022) |
-| `mart_trend` | circoscrizione × Camera × anno | 929 | Trend affluenza 1948-2022, CAGR, var. assoluta |
+| `mart_trend` | circoscrizione × Camera × anno | 929 | Trend affluenza 1948-2022, CAGR, var. assoluta (growth legacy) |
 
 ## Epoche elettorali
 
@@ -60,7 +63,8 @@ Risultati delle elezioni politiche (Camera dei Deputati e Senato della Repubblic
 ## Limiti noti
 
 - `mart_candidati`: formato data_nascita variabile tra tornate. 1994 e 2001 funzionano (età disponibile). 1996 non ha data_nascita nei CSV storici (età N/D). 2018 Camera funziona (età 48.4), Senato 2018 no. 2022 funziona per entrambi.
-- `mart_trend`: usa la media semplice dell'affluenza per circoscrizione (non pesata per elettori).
+- `mart_trend`: usa la media semplice dell'affluenza per circoscrizione (non pesata per elettori); è il growth legacy. Per le serie annuali usare `mart_serie_camera_senato` / `mart_serie_circoscrizione` (affluenza pesata su elettori/votanti).
+- `camera_senato`: codici `C` = Camera, `S` = Senato.
 
 ## Fonte
 
