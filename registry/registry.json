@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "open-elezioni",
   "source_repo": "dataciviclab/open-elezioni",
-  "updated_at": "2026-12-31",
+  "updated_at": "2027-01-01",
   "gcs": {
     "clean": "year",
     "prefix": "open-elezioni/"
@@ -187,7 +187,7 @@
         "dait_amministratori_locali__mart_composizione_fascia_eta"
       ],
       "last_run": {
-        "at": "2026-12-31T14:42:27.452532+00:00",
+        "at": "2027-01-01T14:10:13.997667+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -417,7 +417,7 @@
         "dait_amministratori_storico__mart_serie_regione"
       ],
       "last_run": {
-        "at": "2026-12-31T14:42:33.073551+00:00",
+        "at": "2027-01-01T14:10:19.607234+00:00",
         "year": 2025,
         "status": "SUCCESS"
       }
@@ -600,7 +600,7 @@
         "elezioni_comunali__mart_ranking_candidato"
       ],
       "last_run": {
-        "at": "2026-12-31T14:50:51.310514+00:00",
+        "at": "2027-01-01T14:18:24.487050+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -723,7 +723,7 @@
         "elezioni_europee__mart_serie_regione"
       ],
       "last_run": {
-        "at": "2026-12-31T14:51:38.119133+00:00",
+        "at": "2027-01-01T14:19:10.754477+00:00",
         "year": 2024,
         "status": "SUCCESS"
       }
@@ -897,7 +897,7 @@
         "elezioni_politiche__mart_serie_circoscrizione"
       ],
       "last_run": {
-        "at": "2026-12-31T14:51:45.217849+00:00",
+        "at": "2027-01-01T14:19:18.026931+00:00",
         "year": 2022,
         "status": "SUCCESS"
       }
@@ -1043,7 +1043,7 @@
         "elezioni_provinciali__mart_serie_lista"
       ],
       "last_run": {
-        "at": "2026-12-31T14:56:33.056639+00:00",
+        "at": "2027-01-01T14:23:57.504672+00:00",
         "year": 2011,
         "status": "SUCCESS"
       }
@@ -1214,7 +1214,7 @@
         "elezioni_referendum__mart_serie_regione"
       ],
       "last_run": {
-        "at": "2026-12-31T14:54:16.270070+00:00",
+        "at": "2027-01-01T14:21:47.117523+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1357,7 +1357,7 @@
         "elezioni_regionali__mart_serie_italia"
       ],
       "last_run": {
-        "at": "2026-12-31T14:55:42.749713+00:00",
+        "at": "2027-01-01T14:23:12.390034+00:00",
         "year": 2025,
         "status": "SUCCESS"
       }
@@ -1421,7 +1421,7 @@
         "sut_codici_comuni__mart_comuni"
       ],
       "last_run": {
-        "at": "2026-12-29T21:51:47.023565+00:00",
+        "at": "2027-01-01T14:09:56.001606+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1489,7 +1489,7 @@
         "sut_collegi_camera_comuni__mart_collegi_comuni"
       ],
       "last_run": {
-        "at": "2026-12-29T21:51:49.828183+00:00",
+        "at": "2027-01-01T14:09:59.702684+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1557,7 +1557,7 @@
         "sut_collegi_senato_comuni__mart_collegi_comuni"
       ],
       "last_run": {
-        "at": "2026-12-29T21:51:52.517147+00:00",
+        "at": "2027-01-01T14:10:03.227806+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1649,7 +1649,7 @@
         "sut_comuni_bridge__mart_comuni"
       ],
       "last_run": {
-        "at": "2026-12-31T14:42:22.969818+00:00",
+        "at": "2027-01-01T14:10:04.263039+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
