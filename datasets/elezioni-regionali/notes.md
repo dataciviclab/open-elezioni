@@ -132,6 +132,10 @@ TOOLKIT_ALLOW_SCRIPT_SOURCE=1 toolkit run -c datasets/elezioni-regionali/dataset
 | 2025 | 31.851 |
 | **Totale** | **~1,01 M** |
 
+## Caveat territoriali
+
+- Il Trentino-Alto Adige non è coperto dalla fonte (vedi «Copertura della fonte»): i mart regionali non contengono né Trento né Bolzano.
+
 ## Mart comunale (2026-12-21)
 
 `mart_serie_comune`: anno × regione × comune, **78.275 righe** (1970-2025), colonne `provincia`, `codice_istat` (VARCHAR 6, nullable), `elettori`, `votanti`, `affluenza_pct`. Riusa la deduplica `MAX(elettori/votanti)` del mart regionale: i totali per anno coincidono con `mart_partecipazione` (verificato su tutti gli anni). Etichette `regione`/`comune`/`provincia` normalizzate in maiuscolo nel clean.
